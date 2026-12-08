@@ -238,6 +238,7 @@ const API_URL = "https://maisterbackend-production.up.railway.app";
     masters: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     clients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     complaints: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    feedback: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
     tickets: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     catalog: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
     geo: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -256,7 +257,7 @@ const API_URL = "https://maisterbackend-production.up.railway.app";
   const LOGO = '<svg viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 48 60 8l50 40"/><path d="M22 40v52h76V40"/><path d="M84 14v16"/><path d="M71.5 47.2a3 3 0 0 0 0 4.2l4.8 4.8a3 3 0 0 0 4.2 0l9.6-9.6a15 15 0 0 1-19.8 19.8L50.4 86.3a6 6 0 0 1-8.5-8.5l19.9-19.9A15 15 0 0 1 81.6 38z" stroke-width="6"/></svg>';
   const PAGES = [
     ["dash", "Головна", null], ["orders", "Замовлення", "orders"], ["masters", "Майстри", "masters"], ["clients", "Клієнти", "clients"],
-    ["complaints", "Скарги", "complaints"], ["tickets", "Звернення", "tickets"], ["catalog", "Категорії та послуги", "catalog"], ["geo", "Географія", "geo"],
+    ["complaints", "Скарги", "complaints"], ["tickets", "Звернення", "tickets"], ["feedback", "Служба підтримки", "tickets"], ["catalog", "Категорії та послуги", "catalog"], ["geo", "Географія", "geo"],
     ["reviews", "Відгуки", "reviews"], ["banners", "Рекламні банери", "banners"], ["subscriptions", "Підписки", "subscriptions"], ["finance", "Фінанси та статистика", "finance"],
     ["settings", "Налаштування", "main"], ["admins", "Адміністратори", "main"],
   ];
@@ -400,7 +401,7 @@ const API_URL = "https://maisterbackend-production.up.railway.app";
   async function refreshCounts() {
     try {
       const s = await api("GET", "/api/admin/stats");
-      const c = { orders: s.orders_waiting_admin, masters: s.masters_pending, complaints: s.complaints_open, tickets: s.tickets_open, subscriptions: s.manual_pending };
+      const c = { feedback: s.feedback_new, orders: s.orders_waiting_admin, masters: s.masters_pending, complaints: s.complaints_open, tickets: s.tickets_open, subscriptions: s.manual_pending };
       Object.entries(c).forEach(([k, v]) => { const el = $(`[data-cnt="${k}"]`); if (el) { el.textContent = v; el.style.display = v ? "" : "none"; } });
       return s;
     } catch (e) { return null; }
@@ -412,7 +413,7 @@ const API_URL = "https://maisterbackend-production.up.railway.app";
     $("#ttl").textContent = p[1];
     const box = $("#page");
     box.innerHTML = `<div class="page">${'<div class="skel"></div>'.repeat(6)}</div>`;
-    const fn = { dash: pDash, orders: pOrders, masters: pMasters, clients: pClients, complaints: pComplaints, tickets: pTickets, catalog: pCatalog, geo: pGeo, reviews: pReviews, banners: pBanners, subscriptions: pSubs, finance: pFinance, settings: pSettings, admins: pAdmins }[S.page];
+    const fn = { dash: pDash, orders: pOrders, masters: pMasters, clients: pClients, complaints: pComplaints, tickets: pTickets, feedback: pFeedback, catalog: pCatalog, geo: pGeo, reviews: pReviews, banners: pBanners, subscriptions: pSubs, finance: pFinance, settings: pSettings, admins: pAdmins }[S.page];
     fn(box).catch((e) => { box.innerHTML = `<div class="page"><div class="empty">${esc(e.message)}</div></div>`; });
     refreshCounts();
   }
@@ -668,6 +669,19 @@ const API_URL = "https://maisterbackend-production.up.railway.app";
       const o = $("#ord", db);
       if (o) o.onclick = () => orderDrawer(t.order_id);
     });
+  }
+
+  async function pFeedback(box) {
+    const rows = await api("GET", "/api/admin/feedback");
+    const el = page(box, `<div class="small muted" style="margin:0 2px 12px">Звернення з форми зворотного зв'язку на сайті та в застосунку. Нові звернення також приходять адміністраторам у Telegram.</div>
+      ${rows.length ? `<div class="grid stagger">${rows.map((f) => `<div class="card" style="${f.status === "done" ? "opacity:.6" : ""}">
+        <div class="between wrap"><div><b>${esc(f.name || "Без імені")}</b> <span class="muted small">· ${esc(f.contact)} · ${dt(f.created_at)}</span></div>${f.status === "new" ? '<span class="pill">Нове</span>' : '<span class="pill g">Опрацьовано</span>'}</div>
+        <div class="mt" style="white-space:pre-wrap">${esc(f.text)}</div>
+        <div class="row wrap mt">
+          ${/^@\w+/.test(f.contact) ? `<a class="btn l sm" target="_blank" rel="noopener" href="https://t.me/${esc(f.contact.slice(1))}">Написати в Telegram</a>` : /^\+?\d[\d\s()-]{7,}$/.test(f.contact) ? `<a class="btn l sm" href="tel:${esc(f.contact.replace(/[^\d+]/g, ""))}">Подзвонити</a>` : ""}
+          <button class="btn ${f.status === "new" ? "p" : "l"} sm" data-st="${f.id}:${f.status === "new" ? "done" : "new"}">${f.status === "new" ? "Позначити опрацьованим" : "Повернути в нові"}</button>
+        </div></div>`).join("")}</div>` : '<div class="empty">Звернень ще немає</div>'}`);
+    $$("[data-st]", el).forEach((b) => b.onclick = () => busy(b, async () => { const [id, st] = b.dataset.st.split(":"); await api("POST", `/api/admin/feedback/${id}`, { status: st }); pFeedback(box); }));
   }
 
   async function pCatalog(box) {
