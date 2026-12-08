@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Майстер поруч · Адміністративна панель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#2a2a2d;--dark2:#36363a;--dark3:#444449;--y:#f7c948;--y2:#efb82c;--ys:#fdf0c4;--bg:#efeff1;--card:#fff;--t:#1c1c1e;--m:#86868b;--line:#e6e6e9;--g:#3fae5a;--gs:#dcf2e1;--r:#e05545;--rs:#fbe3e0;--bs:#e5eefb;--ease:cubic-bezier(.22,.9,.27,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.icon{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.icon.sm{width:16px;height:16px}
+.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 0%,#3a3a3f,var(--dark) 60%,#1d1d20);padding:20px}
+.login-box{width:100%;max-width:380px;background:#fff;border-radius:24px;padding:32px 28px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .6s var(--spring) both}
+.login-box .logo{width:72px;height:72px;margin:0 auto 10px;color:var(--y2)}
+.login-box h1{text-align:center;margin:0 0 4px;font-size:24px}
+.login-box p{text-align:center;color:var(--m);margin:0 0 22px}
+.layout{display:flex;min-height:100vh}
+.side{width:248px;background:var(--dark);color:#fff;padding:18px 12px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:40;transition:transform .35s var(--ease)}
+.side .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:700;font-size:16px}
+.side .brand svg{width:34px;height:34px;color:var(--y)}
+.side nav{flex:1;overflow-y:auto}
+.side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:#cfcfd4;text-decoration:none;cursor:pointer;margin-bottom:2px;position:relative;transition:background .2s,color .2s,transform .2s}
+.side a:hover{background:var(--dark2);color:#fff}
+.side a.on{background:var(--y);color:#1b1b1d;font-weight:600;box-shadow:0 6px 16px rgba(239,184,44,.3)}
+.side a .cnt{margin-left:auto;background:var(--r);color:#fff;border-radius:9px;font-size:11px;padding:1px 7px;font-weight:700}
+.side a.on .cnt{background:var(--dark);}
+.side .me{border-top:1px solid #3c3c41;padding:14px 10px 0;font-size:13px;color:#b9b9be}
+.main{flex:1;margin-left:248px;min-width:0}
+.top{position:sticky;top:0;z-index:30;background:rgba(239,239,241,.85);backdrop-filter:blur(14px);padding:16px 28px;display:flex;align-items:center;gap:14px}
+.top h2{margin:0;font-size:22px;flex:1;letter-spacing:-.3px}
+.btn.burger{display:none}
+.page{padding:4px 28px 40px;animation:fadeUp .45s var(--ease) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.stagger>*{animation:fadeUp .45s var(--ease) both;animation-delay:calc(var(--i,0)*40ms)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.g2{grid-template-columns:1fr 1fr}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.stat{display:flex;gap:14px;align-items:center;transition:transform .25s var(--spring),box-shadow .25s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.08)}
+.stat .ico{width:46px;height:46px;border-radius:14px;background:var(--ys);display:grid;place-items:center;color:#8a6500}
+.stat .v{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.stat .l{color:var(--m);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tile{background:#fff;border-radius:18px;padding:20px 12px;text-align:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .25s var(--spring),box-shadow .25s;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:500}
+.tile .icon{width:30px;height:30px;stroke-width:1.6}
+.tile:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.08)}
+.tile:hover .icon{color:var(--y2)}
+.sec-t{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--m);margin:24px 2px 10px}
+table{width:100%;border-collapse:separate;border-spacing:0}
+.tbl{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tbl-wrap{overflow-x:auto}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.4px;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fafafb}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s;animation:fadeUp .35s var(--ease) both}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#fbf8ec}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:11px;border:0;cursor:pointer;font-weight:600;transition:transform .15s,background .2s,box-shadow .2s;white-space:nowrap;position:relative;overflow:hidden}
+.btn:active{transform:scale(.96)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.p{background:var(--y);color:#1b1b1d;box-shadow:0 5px 14px rgba(239,184,44,.35)}
+.btn.p:hover{background:#f9d15d}
+.btn.d{background:var(--dark);color:#fff}
+.btn.l{background:#f0f0f2}
+.btn.l:hover{background:#e7e7ea}
+.btn.r{background:var(--rs);color:#b03526}
+.btn.g{background:var(--gs);color:#23793a}
+.btn.sm{height:32px;padding:0 11px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.spin{width:16px;height:16px;border:2.5px solid rgba(0,0,0,.15);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.inp,.sel,.ta{width:100%;height:40px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;background:#fff;outline:0;transition:border-color .2s,box-shadow .2s}
+.ta{height:auto;min-height:80px;padding:10px 12px;resize:vertical}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--y2);box-shadow:0 0 0 4px rgba(247,201,72,.25)}
+.sel{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m5 7 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center}
+.f{margin-bottom:12px}.f label{display:block;font-size:12.5px;font-weight:600;margin:0 2px 5px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters .inp{max-width:280px}.filters .sel{max-width:220px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ys);color:#7a5b00;white-space:nowrap}
+.pill.g{background:var(--gs);color:#23793a}.pill.r{background:var(--rs);color:#b03526}.pill.gr{background:#ececef;color:#5c5c61}.pill.b{background:var(--bs);color:#2b5aa8}.pill.d{background:var(--dark);color:#fff}
+.muted{color:var(--m)}.small{font-size:12.5px}.bold{font-weight:700}.row{display:flex;gap:10px;align-items:center}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.mt{margin-top:12px}.mt2{margin-top:20px}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#f7d978,#efb82c);display:inline-grid;place-items:center;font-weight:700;color:#4d3b00;flex-shrink:0}
+.drawer-bd{position:fixed;inset:0;background:rgba(15,15,18,.4);z-index:60;opacity:0;transition:opacity .3s}
+.drawer-bd.show{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:61;transform:translateX(100%);transition:transform .45s var(--ease);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.2)}
+.drawer.show{transform:none}
+.drawer .dh{display:flex;align-items:center;gap:12px;padding:18px 22px;background:var(--dark);color:#fff}
+.drawer .dh h3{margin:0;flex:1;font-size:18px}
+.drawer .db{flex:1;overflow-y:auto;padding:18px 22px 40px}
+.x{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .25s}
+.x:hover{transform:rotate(90deg)}
+.modal-bd{position:fixed;inset:0;background:rgba(15,15,18,.45);z-index:80;display:grid;place-items:center;padding:20px;animation:fadeUp .2s both}
+.modal{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:440px;animation:pop .35s var(--spring) both;max-height:90vh;overflow-y:auto}
+.modal h3{margin:0 0 14px}
+.toasts{position:fixed;top:16px;right:16px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--dark);color:#fff;padding:12px 16px;border-radius:13px;box-shadow:0 14px 40px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;animation:tin .4s var(--spring) both;max-width:360px}
+.toast .icon{color:var(--y)}.toast.err .icon{color:#ff8a7a}
+.toast.out{animation:tout .3s forwards}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+.chatlog{display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;padding:12px;background:#f6f6f8;border-radius:14px}
+.bub{max-width:78%;padding:8px 11px;border-radius:14px;background:#fff;align-self:flex-start;box-shadow:0 1px 2px rgba(0,0,0,.05);font-size:13.5px}
+.bub.master{align-self:flex-end;background:var(--ys)}
+.bub img{border-radius:10px;max-height:180px;margin-bottom:4px;cursor:zoom-in}
+.bub .t{font-size:11px;color:var(--m);margin-top:2px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:13.5px}
+.kv .k{color:var(--m)}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos img{width:72px;height:72px;object-fit:cover;border-radius:10px;cursor:zoom-in;transition:transform .2s}
+.photos img:hover{transform:scale(1.05)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:120;display:grid;place-items:center;cursor:zoom-out;animation:fadeUp .2s both}
+.lb img{max-width:92vw;max-height:92vh;border-radius:12px;animation:pop .3s var(--spring) both}
+.tree-r{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tree-r+.tree-r{margin-top:12px}
+.tree-d{margin:10px 0 0 16px;padding-left:14px;border-left:2px solid var(--line)}
+.tree-c{display:flex;align-items:center;gap:10px;padding:7px 0 7px 14px;border-left:2px solid var(--line);margin-left:16px}
+.sw{position:relative;width:42px;height:24px;flex-shrink:0;display:inline-block}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;border-radius:12px;background:#d5d5d9;cursor:pointer;transition:background .3s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .3s var(--spring)}
+.sw input:checked+span{background:var(--y)}
+.sw input:checked+span::after{transform:translateX(18px)}
+.empty{text-align:center;padding:50px 20px;color:var(--m)}
+.skel{height:52px;border-radius:12px;background:linear-gradient(90deg,#e6e6e9,#f3f3f5,#e6e6e9);background-size:200% 100%;animation:sh 1.2s infinite linear;margin-bottom:8px}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.cat-card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.cat-card .svc{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.bar{height:8px;background:#ececef;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--y2);border-radius:4px;transform-origin:left;animation:grow .9s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.perm{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;margin:0 6px 6px 0;font-size:13px;user-select:none;transition:all .2s}
+.perm.on{background:var(--ys);border-color:var(--y2);font-weight:600}
+@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none}.main{margin-left:0}.btn.burger{display:inline-flex}.g2{grid-template-columns:1fr}.top,.page{padding-left:16px;padding-right:16px}.kv{grid-template-columns:1fr}}
+.sw-l{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#4b4b50;white-space:nowrap;cursor:pointer}
+.geo-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:8px 0}
+.geo-row.city{padding-left:4px;border-top:1px dashed var(--line)}
+.geo-nm{display:flex;align-items:center;gap:8px;min-width:0}
+.geo-nm b{font-size:15px}
+.geo-nm .icon{color:var(--y2)}
+.geo-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tree-d{margin:6px 0 0 6px;padding-left:14px;border-left:2px solid var(--line)}
+.mbtns .btn{min-width:0}
+.ban-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ban-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ban-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:transform .25s var(--spring),box-shadow .25s,opacity .25s}
+.ban-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.08)}
+.ban-card.off{opacity:.55}
+.ban-card img{width:100%;aspect-ratio:3/1;object-fit:cover;background:#eee}
+.ban-info{padding:12px 14px 4px}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.ban-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px 14px}
+.ban-drop{display:grid;place-items:center;text-align:center;border:2px dashed #d3d3d8;border-radius:16px;min-height:130px;cursor:pointer;overflow:hidden;background:#fafafb;transition:border-color .2s,background .2s;color:var(--m)}
+.ban-drop #dropv{display:block;width:100%}
+.ban-drop:hover{border-color:var(--y2);background:var(--ys)}
+.ban-drop img{width:100%;aspect-ratio:3/1;object-fit:cover;display:block}
+.ban-drop.loading{opacity:.5;pointer-events:none}
+.ban-drop .icon{width:32px;height:32px}
+.side-bd{display:none}
+@media(max-width:900px){
+  .side{width:270px;box-shadow:none}
+  .side.open{box-shadow:20px 0 50px rgba(0,0,0,.25)}
+  .side-bd{position:fixed;inset:0;background:rgba(15,15,18,.4);z-index:39;opacity:0;pointer-events:none;transition:opacity .3s;display:block}
+  .side.open+.side-bd{opacity:1;pointer-events:auto}
+}
+@media(max-width:700px){
+  body{font-size:14px}
+  .top{padding:12px 14px;gap:10px}
+  .top h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hide-m{display:none}
+  .page{padding:2px 14px 32px}
+  .g4{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}
+  .stat .v{font-size:20px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{padding:16px 8px;font-size:13px}
+  .filters{flex-direction:column;align-items:stretch}
+  .filters .inp,.filters .sel{max-width:none}
+  .card{padding:14px;border-radius:16px}
+  .tbl{background:none;box-shadow:none;border-radius:0;overflow:visible}
+  .tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{display:none}
+  .tbl tr{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:8px 14px;margin-bottom:10px}
+  .tbl td{border:0;padding:7px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right;max-width:none !important;border-bottom:1px solid #f1f1f3}
+  .tbl td:last-child{border-bottom:0}
+  .tbl td::before{content:attr(data-label);color:var(--m);font-size:12px;font-weight:600;text-align:left;flex-shrink:0;max-width:45%}
+  .tbl td[data-label=""]{justify-content:flex-end}
+  .tbl td[data-label=""]::before{display:none}
+  .tbl td>.tdv{text-align:right;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .tbl td>.tdv>.row{flex-direction:row}
+  .tbl td .row{justify-content:flex-end;flex-wrap:wrap}
+  .tbl tr.click:hover{background:#fff}
+  .bar{min-width:80px}
+  .drawer{width:100%}
+  .drawer .dh{padding:14px 16px}
+  .drawer .db{padding:14px 14px 40px}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv .k{margin-top:8px;font-size:12px}
+  .modal{padding:18px;border-radius:18px}
+  .mbtns{flex-direction:column-reverse}
+  .mbtns .btn{width:100%;flex:0 0 auto;height:46px}
+  .ban-head{flex-direction:column;align-items:stretch;gap:12px}
+  .ban-head .grow{flex:none}
+  .geo-row{align-items:flex-start}
+  .geo-nm{flex:1 1 100%}
+  .geo-ctl{gap:8px 14px}
+  .tree-r{padding:12px 14px}
+  .tree-d{margin-left:2px;padding-left:10px}
+  .ban-list{grid-template-columns:1fr}
+  .ban-iv{flex-wrap:wrap}
+  .cat-card .svc{flex-wrap:wrap}
+  .login-box{padding:26px 20px}
+  .toasts{left:12px;right:12px;top:12px}
+  .toast{max-width:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toasts" id="toasts"></div>
+<script>
+const API_URL = "https://maisterbackend-production.up.railway.app";
+
+(() => {
+  const API = API_URL.replace(/\/$/, "");
+  const S = { token: localStorage.getItem("mp_admin_token"), admin: null, page: "dash", counts: {} };
+  const I = {
+    dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    orders: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+    masters: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    clients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    complaints: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    tickets: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    catalog: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+    geo: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+    banners: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-8 8"/>',
+    up: '<path d="m18 15-6-6-6 6"/>', down: '<path d="m6 9 6 6 6-6"/>', link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    reviews: '<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/>',
+    subscriptions: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+    finance: '<path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    admins: '<path d="M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  };
+  const LOGO = '<svg viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 48 60 8l50 40"/><path d="M22 40v52h76V40"/><path d="M84 14v16"/><path d="M71.5 47.2a3 3 0 0 0 0 4.2l4.8 4.8a3 3 0 0 0 4.2 0l9.6-9.6a15 15 0 0 1-19.8 19.8L50.4 86.3a6 6 0 0 1-8.5-8.5l19.9-19.9A15 15 0 0 1 81.6 38z" stroke-width="6"/></svg>';
+  const PAGES = [
+    ["dash", "Головна", null], ["orders", "Замовлення", "orders"], ["masters", "Майстри", "masters"], ["clients", "Клієнти", "clients"],
+    ["complaints", "Скарги", "complaints"], ["tickets", "Звернення", "tickets"], ["catalog", "Категорії та послуги", "catalog"], ["geo", "Географія", "geo"],
+    ["reviews", "Відгуки", "reviews"], ["banners", "Рекламні банери", "banners"], ["subscriptions", "Підписки", "subscriptions"], ["finance", "Фінанси та статистика", "finance"],
+    ["settings", "Налаштування", "main"], ["admins", "Адміністратори", "main"],
+  ];
+  const PERM_LABELS = { orders: "Замовлення", masters: "Майстри", clients: "Клієнти", complaints: "Скарги", tickets: "Звернення", catalog: "Категорії", geo: "Географія", reviews: "Відгуки", banners: "Банери", subscriptions: "Підписки та оплати", finance: "Фінанси" };
+  const ST = { waiting: ["Очікує відгуків", ""], assigned: ["Майстра призначено", "b"], in_work: ["У роботі", "b"], done: ["Виконано", "g"], cancelled: ["Скасовано", "r"] };
+  const MST = { pending: ["Очікує активації", ""], active: ["Активний", "g"], blocked: ["Заблокований", "r"], deactivated: ["Деактивований", "gr"] };
+  const ICONS = ["wrench", "zap", "door", "washer", "sofa", "truck", "loader", "van", "brush", "tools", "hammer", "flame"];
+
+  const ic = (n, c = "") => `<svg class="icon ${c}" viewBox="0 0 24 24">${I[n] || ""}</svg>`;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const money = (v) => v === null || v === undefined ? "-" : Number(v).toLocaleString("uk-UA", { maximumFractionDigits: 2 }) + " грн";
+  const dt = (v) => v ? new Date(v).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-";
+  const d = (v) => v ? new Date(String(v).length === 10 ? v + "T00:00:00" : v).toLocaleDateString("uk-UA") : "-";
+  const file = (id) => `${API}/api/files/${id}`;
+  const pill = (map, k) => { const x = map[k] || [k, "gr"]; return `<span class="pill ${x[1]}">${esc(x[0])}</span>`; };
+  const fmtSchedule = (v) => {
+    let o = null; try { o = JSON.parse(v); } catch (e) {}
+    if (!o || !Array.isArray(o.days)) return v || "-";
+    const D = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+    if (o.mode === "per" && o.per) return Object.keys(o.per).map(Number).sort((a, b) => a - b).map((d) => `${D[d]} ${o.per[d].from}-${o.per[d].to}`).join(", ");
+    return (o.days.length === 7 ? "Щодня" : o.days.map((i) => D[i]).join(", ")) + `, ${o.from}-${o.to}`;
+  };
+  const can = (p) => S.admin && (S.admin.is_main || (p === "main" ? false : !p || S.admin.perms.includes(p)));
+
+  async function api(method, path, data) {
+    const o = { method, headers: {} };
+    if (S.token) o.headers.Authorization = "Bearer " + S.token;
+    if (data !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(data); }
+    let r;
+    try { r = await fetch(API + path, o); } catch (e) { throw new Error("Немає з'єднання із сервером"); }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 && path !== "/api/admin/login") { logout(); throw new Error("Сесія завершилась, увійдіть знову"); }
+    if (!r.ok) throw new Error((j && j.error) || "Помилка");
+    return j;
+  }
+  function toast(t, err) {
+    const el = document.createElement("div");
+    el.className = "toast " + (err ? "err" : "");
+    el.innerHTML = ic(err ? "alert" : "check") + `<span>${esc(t)}</span>`;
+    $("#toasts").appendChild(el);
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 300); }, 3200);
+  }
+  async function busy(btn, fn) {
+    if (btn.disabled) return;
+    const h = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+    try { return await fn(); } catch (e) { toast(e.message, true); } finally { if (document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = h; } }
+  }
+  function lb(src) { const e = document.createElement("div"); e.className = "lb"; e.innerHTML = `<img src="${src}">`; e.onclick = () => e.remove(); document.body.appendChild(e); }
+  function bindPhotos(root) { $$(".photos img,.bub img", root).forEach((i) => i.onclick = () => lb(i.src)); }
+  function stag(root) {
+    $$("table", root).forEach((t) => {
+      const heads = $$("thead th", t).map((h) => h.textContent.trim());
+      $$("tbody tr", t).forEach((tr) => Array.from(tr.children).forEach((td, i) => {
+        if (td.hasAttribute("data-label")) return;
+        td.setAttribute("data-label", td.colSpan > 1 ? "" : heads[i] || "");
+        if (!td.firstElementChild || !td.firstElementChild.classList.contains("tdv")) td.innerHTML = `<div class="tdv">${td.innerHTML}</div>`;
+      }));
+    });
+    $$(".stagger", root).forEach((s) => Array.from(s.children).forEach((c, i) => c.style.setProperty("--i", Math.min(i, 15)))); $$("tbody tr", root).forEach((r, i) => r.style.animationDelay = Math.min(i, 20) * 22 + "ms"); }
+
+  function modal(html, onMount) {
+    return new Promise((res) => {
+      const bd = document.createElement("div"); bd.className = "modal-bd";
+      bd.innerHTML = `<div class="modal">${html}</div>`;
+      document.body.appendChild(bd);
+      const close = (v) => { bd.remove(); res(v); };
+      bd.addEventListener("click", (e) => { if (e.target === bd) close(null); });
+      $$("[data-close]", bd).forEach((b) => b.onclick = () => close(null));
+      onMount && onMount(bd, close);
+    });
+  }
+  function confirmBox(title, text, ok = "Підтвердити", danger) {
+    return modal(`<h3>${esc(title)}</h3><p class="muted">${esc(text)}</p><div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn ${danger ? "r" : "p"} grow" data-ok>${esc(ok)}</button></div>`,
+      (bd, close) => $("[data-ok]", bd).onclick = () => close(true));
+  }
+  function prompt2(title, fields, ok = "Зберегти") {
+    return modal(`<h3>${esc(title)}</h3>${fields.map((f) => `<div class="f"><label>${esc(f.label)}</label>${f.type === "textarea" ? `<textarea class="ta" data-k="${f.k}">${esc(f.v || "")}</textarea>` : f.type === "select" ? `<select class="sel" data-k="${f.k}">${f.options.map((o) => `<option value="${esc(o[0])}" ${String(o[0]) === String(f.v) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select>` : `<input class="inp" data-k="${f.k}" type="${f.type || "text"}" value="${esc(f.v ?? "")}" ${f.step ? `step="${f.step}"` : ""}>`}</div>`).join("")}
+      <div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn p grow" data-ok>${esc(ok)}</button></div>`,
+      (bd, close) => { const f0 = $("[data-k]", bd); f0 && f0.focus(); $("[data-ok]", bd).onclick = () => { const o = {}; $$("[data-k]", bd).forEach((i) => o[i.dataset.k] = i.value); close(o); }; });
+  }
+
+  let drawerEl = null;
+  function drawer(title, html, onMount) {
+    closeDrawer(true);
+    const bd = document.createElement("div"); bd.className = "drawer-bd";
+    const dr = document.createElement("div"); dr.className = "drawer";
+    dr.innerHTML = `<div class="dh"><h3>${esc(title)}</h3><button class="x">${ic("x")}</button></div><div class="db">${html}</div>`;
+    document.body.append(bd, dr);
+    requestAnimationFrame(() => { bd.classList.add("show"); dr.classList.add("show"); });
+    bd.onclick = () => closeDrawer(); $(".x", dr).onclick = () => closeDrawer();
+    drawerEl = { bd, dr };
+    bindPhotos(dr); stag(dr);
+    onMount && onMount($(".db", dr));
+    return $(".db", dr);
+  }
+  function closeDrawer(instant) {
+    if (!drawerEl) return;
+    const { bd, dr } = drawerEl; drawerEl = null;
+    if (instant) { bd.remove(); dr.remove(); return; }
+    bd.classList.remove("show"); dr.classList.remove("show");
+    setTimeout(() => { bd.remove(); dr.remove(); }, 450);
+  }
+
+  function logout() { localStorage.removeItem("mp_admin_token"); S.token = null; S.admin = null; renderLogin(); }
+
+  function renderLogin() {
+    $("#root").innerHTML = `<div class="login"><form class="login-box" id="lf"><div class="logo">${LOGO}</div><h1>Адмінпанель</h1><p>Майстер поруч</p>
+      <div class="f"><label>Логін</label><input class="inp" name="login" autocomplete="username" required></div>
+      <div class="f"><label>Пароль</label><input class="inp" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn p block mt" type="submit">Увійти</button></form></div>`;
+    $("#lf").onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      busy($("button", e.target), async () => {
+        const r = await api("POST", "/api/admin/login", { login: fd.get("login"), password: fd.get("password") });
+        S.token = r.token; localStorage.setItem("mp_admin_token", r.token); S.admin = r.admin;
+        renderShell();
+      });
+    };
+  }
+
+  function renderShell() {
+    const pages = PAGES.filter((p) => can(p[2]));
+    if (!pages.find((p) => p[0] === S.page)) S.page = "dash";
+    $("#root").innerHTML = `<div class="layout"><aside class="side" id="side"><div class="brand">${LOGO}<span>Майстер поруч</span></div>
+      <nav>${pages.map((p) => `<a data-p="${p[0]}" class="${p[0] === S.page ? "on" : ""}">${ic(p[0] === "dash" ? "dash" : p[0])}<span>${p[1]}</span><span class="cnt" data-cnt="${p[0]}" style="display:none"></span></a>`).join("")}</nav>
+      <div class="me"><div class="bold" style="color:#fff">${esc(S.admin.name || S.admin.login)}</div><div>${S.admin.is_main ? "Головний адміністратор" : "Адміністратор"}</div>
+        <div class="small mt" style="color:${S.admin.tg_connected ? "#8fd6a0" : "#c9c9cd"}">${S.admin.tg_connected ? "Telegram-сповіщення підключено" : "Сповіщення: напишіть боту /admin логін пароль"}</div>
+        <a id="lo" style="margin-top:10px;padding-left:0">${ic("logout")}Вийти</a></div></aside><div class="side-bd" id="sidebd"></div>
+      <main class="main"><div class="top"><button class="btn l burger" id="burger" style="width:40px;padding:0">${ic("menu")}</button><h2 id="ttl"></h2><button class="btn l sm" id="rf">${ic("refresh", "sm")}<span class="hide-m">Оновити</span></button></div><div id="page"></div></main></div>`;
+    $$(".side nav a").forEach((a) => a.onclick = () => { S.page = a.dataset.p; location.hash = a.dataset.p; $("#side").classList.remove("open"); show(); });
+    $("#lo").onclick = logout;
+    $("#burger").onclick = () => $("#side").classList.toggle("open");
+    $("#sidebd").onclick = () => $("#side").classList.remove("open");
+    $("#rf").onclick = () => show();
+    show();
+  }
+
+  async function refreshCounts() {
+    try {
+      const s = await api("GET", "/api/admin/stats");
+      const c = { orders: s.orders_waiting_admin, masters: s.masters_pending, complaints: s.complaints_open, tickets: s.tickets_open, subscriptions: s.manual_pending };
+      Object.entries(c).forEach(([k, v]) => { const el = $(`[data-cnt="${k}"]`); if (el) { el.textContent = v; el.style.display = v ? "" : "none"; } });
+      return s;
+    } catch (e) { return null; }
+  }
+
+  function show() {
+    $$(".side nav a").forEach((a) => a.classList.toggle("on", a.dataset.p === S.page));
+    const p = PAGES.find((x) => x[0] === S.page);
+    $("#ttl").textContent = p[1];
+    const box = $("#page");
+    box.innerHTML = `<div class="page">${'<div class="skel"></div>'.repeat(6)}</div>`;
+    const fn = { dash: pDash, orders: pOrders, masters: pMasters, clients: pClients, complaints: pComplaints, tickets: pTickets, catalog: pCatalog, geo: pGeo, reviews: pReviews, banners: pBanners, subscriptions: pSubs, finance: pFinance, settings: pSettings, admins: pAdmins }[S.page];
+    fn(box).catch((e) => { box.innerHTML = `<div class="page"><div class="empty">${esc(e.message)}</div></div>`; });
+    refreshCounts();
+  }
+  function page(box, html) { box.innerHTML = `<div class="page">${html}</div>`; stag(box); bindPhotos(box); return $(".page", box); }
+  function countUp(root) {
+    $$("[data-count]", root).forEach((el) => {
+      const target = +el.dataset.count, suf = el.dataset.suf || "", t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 900); const v = target * (1 - Math.pow(1 - k, 3)); el.textContent = (Number.isInteger(target) ? Math.round(v) : v.toFixed(2)).toLocaleString("uk-UA") + suf; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function pDash(box) {
+    const s = await api("GET", "/api/admin/stats");
+    const stat = (icn, v, l, suf = "") => `<div class="card stat"><div class="ico">${ic(icn)}</div><div><div class="v" data-count="${v}" data-suf="${suf}">0</div><div class="l">${l}</div></div></div>`;
+    const tiles = PAGES.filter((p) => p[0] !== "dash" && can(p[2]));
+    const el = page(box, `
+      <div class="grid g4 stagger">
+        ${stat("orders", s.orders_waiting_admin, "Заявок чекають призначення")}
+        ${stat("masters", s.masters_pending, "Майстрів чекають активації")}
+        ${stat("complaints", s.complaints_open, "Відкритих скарг")}
+        ${stat("tickets", s.tickets_open, "Відкритих звернень")}
+        ${stat("clients", s.clients, "Зареєстрованих користувачів")}
+        ${stat("masters", s.masters, "Майстрів усього")}
+        ${stat("subscriptions", s.subs_active, "Активних підписок")}
+        ${stat("money", s.manual_pending, "Оплат чекають підтвердження")}
+      </div>
+      <div class="sec-t">Розділи</div>
+      <div class="tiles stagger">${tiles.map((p) => `<div class="tile" data-p="${p[0]}">${ic(p[0])}${p[1]}</div>`).join("")}</div>`);
+    countUp(el);
+    $$(".tile", el).forEach((t) => t.onclick = () => { S.page = t.dataset.p; show(); });
+  }
+
+  async function pOrders(box) {
+    const st = sessionStorage.getItem("o_st") || "", md = sessionStorage.getItem("o_md") || "";
+    const el = page(box, `<div class="filters"><input class="inp" id="q" placeholder="№, телефон, ім'я, адреса">
+      <select class="sel" id="st"><option value="">Усі статуси</option>${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === st ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
+      <select class="sel" id="md"><option value="">Будь-який вибір</option><option value="admin" ${md === "admin" ? "selected" : ""}>Через адміністратора</option><option value="self" ${md === "self" ? "selected" : ""}>Самостійний</option></select></div><div id="tb"></div>`);
+    const load = async () => {
+      sessionStorage.setItem("o_st", $("#st", el).value); sessionStorage.setItem("o_md", $("#md", el).value);
+      const qs = new URLSearchParams({ status: $("#st", el).value, mode: $("#md", el).value, q: $("#q", el).value.trim() });
+      const rows = await api("GET", "/api/admin/orders?" + qs);
+      $("#tb", el).innerHTML = rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>№</th><th>Послуга</th><th>Клієнт</th><th>Місто</th><th>Дата</th><th>Майстер</th><th>Сума</th><th>Статус</th></tr></thead><tbody>
+        ${rows.map((o) => `<tr class="click" data-id="${o.id}"><td class="bold">${o.id}</td><td>${esc(o.service)}<div class="small muted">${esc(o.category)}</div></td><td>${esc(o.client_name)}<div class="small muted">${esc(o.phone)}</div></td><td>${esc(o.city)}</td>
+          <td>${d(o.desired_date)}<div class="small muted">${esc(o.time_from)}-${esc(o.time_to)}</div></td><td>${o.master_full ? esc(o.master_full.first_name + " " + o.master_full.last_name) : o.mode === "admin" && o.status === "waiting" ? '<span class="pill">Потрібно призначити</span>' : "-"}</td>
+          <td>${money(o.price)}${o.paid ? ' <span class="pill g">опл.</span>' : ""}</td><td>${pill(ST, o.status)}</td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Замовлень не знайдено</div>';
+      stag(el);
+      $$("tr[data-id]", el).forEach((r) => r.onclick = () => orderDrawer(+r.dataset.id, load));
+    };
+    let t; $("#q", el).oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+    $("#st", el).onchange = load; $("#md", el).onchange = load;
+    await load();
+  }
+
+  async function orderDrawer(id, reload) {
+    const o = await api("GET", `/api/admin/orders/${id}`);
+    const refunded = o.refunds.reduce((a, r) => a + Number(r.amount), 0);
+    drawer(`Замовлення №${o.id}`, `
+      <div class="stagger">
+      <div class="card"><div class="between"><div><div class="bold" style="font-size:17px">${esc(o.service)}</div><div class="muted small">${esc(o.category)}</div></div>${pill(ST, o.status)}</div>
+        <div class="kv mt">
+          <div class="k">Клієнт</div><div>${esc(o.client_name)}, ${esc(o.phone)}</div>
+          <div class="k">Адреса</div><div>${esc(o.region)} обл., ${esc(o.district)} р-н, ${esc(o.city)}, ${esc(o.address)}</div>
+          <div class="k">Бажаний час</div><div>${d(o.desired_date)}, ${esc(o.time_from)}-${esc(o.time_to)}</div>
+          <div class="k">Погоджений візит</div><div>${dt(o.visit_at)}</div>
+          <div class="k">Вибір майстра</div><div>${o.mode === "admin" ? "Через адміністратора" : "Самостійно"}</div>
+          <div class="k">Майстер</div><div>${o.master_full ? `${esc(o.master_full.first_name)} ${esc(o.master_full.last_name)}, ${esc(o.master_full.phone)}` : "-"}</div>
+          <div class="k">Сума / комісія</div><div>${money(o.price)}${o.price ? ` · ${o.commission_pct || "-"}%` : ""}</div>
+          <div class="k">Оплата</div><div>${o.paid ? `<span class="pill g">Оплачено ${dt(o.paid_at)}</span>` : `<span class="pill gr">Не оплачено</span>`} ${o.pay_when ? `<span class="small muted">(${o.pay_when === "before" ? "до роботи" : "після роботи"})</span>` : ""}</div>
+          ${refunded ? `<div class="k">Повернено</div><div>${money(refunded)}</div>` : ""}
+          ${o.master_done ? `<div class="k">Виконання</div><div>Майстер позначив виконаним${o.client_confirmed ? ", клієнт підтвердив" : ", клієнт ще не підтвердив"}</div>` : ""}
+          ${o.cancel_reason ? `<div class="k">Причина скасування</div><div>${esc(o.cancel_reason)}</div>` : ""}
+          <div class="k">Створено</div><div>${dt(o.created_at)}</div>
+        </div>
+        ${o.description ? `<div class="mt small">${esc(o.description)}</div>` : ""}
+        ${o.photos.length ? `<div class="photos mt">${o.photos.map((p) => `<img src="${file(p)}">`).join("")}</div>` : ""}
+      </div>
+      <div class="card mt"><div class="bold">Дії</div><div class="row wrap mt">
+        ${!["done", "cancelled"].includes(o.status) ? `<button class="btn p sm" data-a="assign">${o.master_id ? "Замінити майстра" : "Призначити майстра"}</button>` : ""}
+        ${o.master_id && !["done", "cancelled"].includes(o.status) ? `<button class="btn l sm" data-a="time">Змінити час</button><button class="btn g sm" data-a="done">Закрити як виконане</button>` : ""}
+        ${o.status === "assigned" ? `<button class="btn l sm" data-a="in_work">У роботу</button>` : ""}
+        ${o.price && !o.paid && o.status !== "cancelled" ? `<button class="btn l sm" data-a="paid">Позначити «Оплачено»</button>` : ""}
+        ${o.paid ? `<button class="btn l sm" data-a="refund">Повернення коштів</button>` : ""}
+        ${o.status !== "cancelled" && o.status !== "done" ? `<button class="btn r sm" data-a="cancel">Скасувати замовлення</button>` : ""}
+      </div></div>
+      ${o.offers.length ? `<div class="card mt"><div class="bold">Пропозиції майстрів</div>${o.offers.map((f) => `<div class="between mt"><div>${esc(f.first_name)} ${esc(f.last_name)}<div class="small muted">${f.time_ok ? "Час підтверджено" : `Інший час: ${d(f.alt_date)} ${esc(f.alt_time)}`}${f.comment ? " · " + esc(f.comment) : ""}</div></div><div class="bold">${money(f.price)}</div></div>`).join("")}</div>` : ""}
+      ${o.payments.length || o.refunds.length ? `<div class="card mt"><div class="bold">Платежі та повернення</div>
+        ${o.payments.map((p) => `<div class="between mt small"><span>${dt(p.created_at)} · ${p.method === "manual" ? "вручну" : "онлайн"}</span><span>${money(p.amount)} ${pill({ success: ["успішно", "g"], pending: ["очікує", ""], failed: ["помилка", "r"] }, p.status)}</span></div>`).join("")}
+        ${o.refunds.map((r) => `<div class="between mt small"><span>${dt(r.created_at)} · повернення: ${esc(r.reason)}</span><span class="bold" style="color:var(--r)">-${money(r.amount)}</span></div>`).join("")}</div>` : ""}
+      <div class="card mt"><div class="bold">Чат клієнта з майстром</div><div class="chatlog mt">${o.messages.length ? o.messages.map((m) => `<div class="bub ${m.side}">${m.file_id ? `<img src="${file(m.file_id)}">` : ""}${esc(m.text)}<div class="t">${m.side === "client" ? "Клієнт" : "Майстер"} · ${dt(m.created_at)}</div></div>`).join("") : '<div class="muted small">Повідомлень немає</div>'}</div></div>
+      </div>`, (db) => {
+      const after = async () => { toast("Збережено"); await orderDrawer(id, reload); reload && reload(); };
+      $$("[data-a]", db).forEach((b) => b.onclick = async () => {
+        const a = b.dataset.a;
+        if (a === "assign") {
+          if (!o.candidates.length) return toast("Немає активних майстрів цієї категорії", true);
+          const r = await prompt2("Призначити майстра", [
+            { k: "master_id", label: "Майстер", type: "select", v: o.master_id, options: o.candidates.map((m) => [m.id, `${m.first_name} ${m.last_name} · ${m.phone}${m.accepting ? "" : " (не приймає)"}`]) },
+            { k: "price", label: "Ціна, грн", type: "number", v: o.price || "" },
+            { k: "date", label: "Дата візиту", type: "date", v: o.desired_date },
+            { k: "time", label: "Час візиту", type: "time", v: o.time_from },
+          ], "Призначити");
+          if (r) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/assign`, r); await after(); });
+        } else if (a === "time") {
+          const r = await prompt2("Змінити час візиту", [{ k: "date", label: "Дата", type: "date", v: o.desired_date }, { k: "time", label: "Час", type: "time", v: o.time_from }]);
+          if (r) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/time`, r); await after(); });
+        } else if (a === "cancel") {
+          const r = await prompt2("Скасування замовлення", [{ k: "reason", label: "Причина (сторони отримають повідомлення)", type: "textarea" }], "Скасувати замовлення");
+          if (r) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/status`, { status: "cancelled", reason: r.reason }); await after(); });
+        } else if (a === "done" || a === "in_work") {
+          if (await confirmBox(a === "done" ? "Закрити як виконане?" : "Перевести в роботу?", "")) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/status`, { status: a }); await after(); });
+        } else if (a === "paid") {
+          if (await confirmBox("Підтвердити оплату?", `Сума ${money(o.price)}. Клієнт і майстер отримають повідомлення.`)) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/paid`); await after(); });
+        } else if (a === "refund") {
+          const r = await prompt2("Повернення коштів", [
+            { k: "amount", label: `Сума (доступно ${money(Number(o.price) - refunded)})`, type: "number", step: "0.01", v: Number(o.price) - refunded },
+            { k: "reason", label: "Причина", type: "textarea" },
+            { k: "via", label: "Спосіб", type: "select", v: "manual", options: [["manual", "Вручну (вже повернули самостійно)"], ["mono", "Через monobank (автоматично)"]] },
+          ], "Зафіксувати повернення");
+          if (r) busy(b, async () => { await api("POST", `/api/admin/orders/${id}/refund`, r); await after(); });
+        }
+      });
+    });
+  }
+
+  async function pMasters(box) {
+    const el = page(box, `<div class="filters"><input class="inp" id="q" placeholder="Ім'я, прізвище, телефон"><select class="sel" id="st"><option value="">Усі статуси</option>${Object.entries(MST).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></div><div id="tb"></div>`);
+    const load = async () => {
+      const rows = await api("GET", "/api/admin/masters?" + new URLSearchParams({ status: $("#st", el).value, q: $("#q", el).value.trim() }));
+      $("#tb", el).innerHTML = rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Майстер</th><th>Категорія</th><th>Місто</th><th>Рейтинг</th><th>Виконано</th><th>Підписка до</th><th>Статус</th></tr></thead><tbody>
+        ${rows.map((m) => `<tr class="click" data-id="${m.id}"><td><div class="row">${m.photo_id ? `<img class="av" src="${file(m.photo_id)}">` : `<span class="av">${esc((m.first_name || "?")[0])}</span>`}<div>${esc(m.first_name)} ${esc(m.last_name)}<div class="small muted">${esc(m.phone)}</div></div></div></td>
+          <td>${esc(m.category)}</td><td>${esc(m.city || "-")}</td><td>★ ${m.rating} <span class="muted small">(${m.reviews})</span></td><td>${m.done_count}</td><td>${d(m.sub_until)}</td><td>${pill(MST, m.status)}${m.accepting ? "" : ' <span class="pill gr">не приймає</span>'}</td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Майстрів не знайдено</div>';
+      stag(el);
+      $$("tr[data-id]", el).forEach((r) => r.onclick = () => masterDrawer(+r.dataset.id, load));
+    };
+    let t; $("#q", el).oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+    $("#st", el).onchange = load;
+    await load();
+  }
+
+  async function masterDrawer(id, reload) {
+    const [m, cats] = await Promise.all([api("GET", `/api/admin/masters/${id}`), api("GET", "/api/categories")]);
+    drawer(`${m.first_name} ${m.last_name}`, `<div class="stagger">
+      <div class="card"><div class="row">${m.photo_id ? `<img class="av" style="width:72px;height:72px" src="${file(m.photo_id)}">` : ""}<div class="grow"><div class="bold" style="font-size:17px">${esc(m.last_name)} ${esc(m.first_name)} ${esc(m.middle_name)}</div><div class="mt">${pill(MST, m.status)} ${m.accepting ? "" : '<span class="pill gr">Тимчасово не приймає</span>'}</div></div></div>
+        <div class="kv mt">
+          <div class="k">Телефон</div><div>${esc(m.phone)} ${m.phone ? '<span class="pill g">SMS підтверджено</span>' : ""}</div>
+          <div class="k">Telegram</div><div>${m.user ? (m.user.username ? "@" + esc(m.user.username) : "ID " + m.user.tg_id) : "-"}</div>
+          <div class="k">Категорія</div><div>${esc(m.category)}</div>
+          <div class="k">Послуги</div><div>${m.services.map((s) => `${esc(s.name)}${s.price_from ? ` (від ${s.price_from} грн)` : ""}`).join(", ") || "-"}</div>
+          <div class="k">Території</div><div>${m.cities.map((c) => esc(c.name)).join(", ") || "-"}</div>
+          <div class="k">Графік</div><div>${esc(fmtSchedule(m.schedule))}</div>
+          <div class="k">Про себе</div><div>${esc(m.about || "-")}</div>
+          <div class="k">Реквізити</div><div style="white-space:pre-wrap">${esc(m.payment_details || "-")}</div>
+          <div class="k">Рейтинг</div><div>★ ${m.rating} (${m.reviews} відгуків), виконано ${m.done_count}</div>
+          <div class="k">Підписка до</div><div>${dt(m.sub_until)}</div>
+          ${m.block_reason ? `<div class="k">Причина блокування</div><div>${esc(m.block_reason)}</div>` : ""}
+        </div></div>
+      <div class="card mt"><div class="bold">Дії</div><div class="row wrap mt">
+        ${m.status === "pending" ? '<button class="btn p sm" data-a="approve">Схвалити та активувати</button>' : ""}
+        ${m.status === "active" ? '<button class="btn r sm" data-a="block">Тимчасово заблокувати</button>' : ""}
+        ${m.status === "blocked" ? '<button class="btn g sm" data-a="unblock">Розблокувати</button>' : ""}
+        ${m.status !== "deactivated" ? '<button class="btn l sm" data-a="deactivate">Деактивувати</button>' : '<button class="btn g sm" data-a="activate">Активувати знову</button>'}
+        <button class="btn l sm" data-a="edit">Категорія, split ID, підписка</button>
+        ${S.admin.is_main ? '<button class="btn r sm" data-a="delete">Видалити акаунт</button>' : ""}
+      </div><div class="small muted mt">Split ID отримувача (monobank) потрібен для автоматичного розподілу 85/15 при оплаті. Зараз: <b>${esc(m.split_receiver_id || "не вказано")}</b></div></div>
+      ${m.complaints.length ? `<div class="card mt"><div class="bold">Скарги</div>${m.complaints.map((c) => `<div class="between mt small"><span>${dt(c.created_at)} · ${esc(c.reason)}</span>${c.status === "open" ? '<span class="pill r">відкрита</span>' : '<span class="pill gr">закрита</span>'}</div>`).join("")}</div>` : ""}
+      ${m.subscriptions.length ? `<div class="card mt"><div class="bold">Оплати підписки</div>${m.subscriptions.map((p) => `<div class="between mt small"><span>${dt(p.created_at)} · ${p.method === "free" ? "безкоштовно" : p.method === "manual" ? "переказ" : "онлайн"} · ${d(p.period_from)} - ${d(p.period_to)}</span><span>${money(p.amount)} ${pill({ success: ["успішно", "g"], pending: ["очікує", ""], rejected: ["відхилено", "r"], failed: ["помилка", "r"] }, p.status)}</span></div>`).join("")}</div>` : ""}
+      ${m.orders.length ? `<div class="card mt"><div class="bold">Останні замовлення</div>${m.orders.map((o) => `<div class="between mt small"><span>№${o.id} · ${d(o.created_at)}</span><span>${money(o.price)} ${pill(ST, o.status)}</span></div>`).join("")}</div>` : ""}
+      </div>`, (db) => {
+      const after = async () => { toast("Збережено"); await masterDrawer(id, reload); reload && reload(); };
+      $$("[data-a]", db).forEach((b) => b.onclick = async () => {
+        const a = b.dataset.a;
+        if (a === "edit") {
+          const cur = m.category_ids || [m.category_id];
+          const r = await modal(`<h3>Налаштування майстра</h3>
+            <div class="f"><label>Категорії (змінює лише адміністратор)</label><div>${cats.map((c) => `<span class="perm ${cur.includes(c.id) ? "on" : ""}" data-c="${c.id}">${esc(c.name)}</span>`).join("")}</div></div>
+            <div class="f"><label>Split receiver ID (monobank)</label><input class="inp" id="sr" value="${esc(m.split_receiver_id || "")}"></div>
+            <div class="f"><label>Підписка діє до</label><input class="inp" id="su" type="datetime-local" value="${m.sub_until ? new Date(m.sub_until).toISOString().slice(0, 16) : ""}"></div>
+            <div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn p grow" data-ok>Зберегти</button></div>`, (bd, close) => {
+            $$(".perm", bd).forEach((x) => x.onclick = () => x.classList.toggle("on"));
+            $("[data-ok]", bd).onclick = () => {
+              const ids = $$(".perm.on", bd).map((x) => +x.dataset.c);
+              if (!ids.length) return toast("Оберіть хоча б одну категорію", true);
+              const o = { category_ids: ids, split_receiver_id: $("#sr", bd).value.trim() };
+              if ($("#su", bd).value) o.sub_until = $("#su", bd).value;
+              close(o);
+            };
+          });
+          if (r) busy(b, async () => { await api("PATCH", `/api/admin/masters/${id}`, r); await after(); });
+        } else if (a === "delete") {
+          if (await confirmBox("Видалити акаунт майстра?", "Персональні дані буде видалено, фінансові та облікові записи збережуться.", "Видалити", true)) busy(b, async () => { await api("DELETE", `/api/admin/masters/${id}`); closeDrawer(); reload(); toast("Видалено"); });
+        } else if (a === "block" || a === "deactivate") {
+          const r = await prompt2(a === "block" ? "Тимчасове блокування" : "Деактивація", [{ k: "reason", label: "Причина", type: "textarea", v: a === "block" ? "Перевірка скарги" : "" }], "Підтвердити");
+          if (r) busy(b, async () => { await api("POST", `/api/admin/masters/${id}/action`, { action: a, reason: r.reason }); await after(); });
+        } else {
+          busy(b, async () => { await api("POST", `/api/admin/masters/${id}/action`, { action: a }); await after(); });
+        }
+      });
+    });
+  }
+
+  async function pClients(box) {
+    const el = page(box, `<div class="filters"><input class="inp" id="q" placeholder="Ім'я, телефон, username"></div><div id="tb"></div>`);
+    const load = async () => {
+      const rows = await api("GET", "/api/admin/clients?q=" + encodeURIComponent($("#q", el).value.trim()));
+      $("#tb", el).innerHTML = `<div class="small muted" style="margin:0 2px 10px">Знайдено: ${rows.length}</div>` + (rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Ім'я</th><th>Telegram</th><th>Телефон</th><th>Заявок</th><th>Реєстрація</th><th></th></tr></thead><tbody>
+        ${rows.map((u) => `<tr><td>${u.id}</td><td>${esc(u.first_name)} ${esc(u.last_name)} ${u.is_master ? '<span class="pill b">майстер</span>' : ""}</td><td>${u.username ? "@" + esc(u.username) : u.tg_id || "-"}</td><td>${esc(u.phone || "-")}</td><td>${u.orders_count}</td><td>${d(u.created_at)}</td>
+          <td>${S.admin.is_main ? `<button class="btn r sm" data-del="${u.id}">${ic("trash", "sm")}</button>` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Нікого не знайдено</div>');
+      stag(el);
+      $$("[data-del]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити клієнта?", "Персональні дані буде знеособлено, історія замовлень і платежів збережеться.", "Видалити", true)) busy(b, async () => { await api("DELETE", `/api/admin/clients/${b.dataset.del}`); toast("Видалено"); load(); }); });
+    };
+    let t; $("#q", el).oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+    await load();
+  }
+
+  async function pComplaints(box) {
+    const rows = await api("GET", "/api/admin/complaints");
+    const el = page(box, rows.length ? `<div class="grid stagger">${rows.map((c) => `<div class="card"><div class="between"><div><span class="bold">${esc(c.reason)}</span> <span class="muted small">· замовлення №${c.order_id} · ${dt(c.created_at)}</span></div>${c.status === "open" ? '<span class="pill r">Відкрита</span>' : '<span class="pill gr">Закрита</span>'}</div>
+      <div class="small mt">Клієнт <b>${esc(c.client_name)}</b> скаржиться на майстра <b>${esc(c.master_first)} ${esc(c.master_last)}</b> ${pill(MST, c.master_status)}</div>
+      ${c.description ? `<div class="mt">${esc(c.description)}</div>` : ""}
+      ${c.photos.length ? `<div class="photos mt">${c.photos.map((p) => `<img src="${file(p)}">`).join("")}</div>` : ""}
+      ${c.resolution ? `<div class="small muted mt">Рішення: ${esc(c.resolution)}</div>` : ""}
+      <div class="row wrap mt">
+        <button class="btn l sm" data-ord="${c.order_id}">Замовлення</button>
+        ${c.master_status === "active" ? `<button class="btn r sm" data-block="${c.master_id}">Заблокувати на час перевірки</button>` : ""}
+        ${c.master_status === "blocked" ? `<button class="btn g sm" data-unblock="${c.master_id}">Розблокувати</button><button class="btn l sm" data-deact="${c.master_id}">Деактивувати</button>` : ""}
+        ${c.status === "open" ? `<button class="btn p sm" data-close="${c.id}">Закрити скаргу</button>` : ""}
+      </div></div>`).join("")}</div>` : '<div class="empty">Скарг немає</div>');
+    const re = () => pComplaints(box);
+    $$("[data-ord]", el).forEach((b) => b.onclick = () => orderDrawer(+b.dataset.ord));
+    $$("[data-block]", el).forEach((b) => b.onclick = () => busy(b, async () => { await api("POST", `/api/admin/masters/${b.dataset.block}/action`, { action: "block", reason: "Перевірка скарги" }); toast("Майстра заблоковано"); re(); }));
+    $$("[data-unblock]", el).forEach((b) => b.onclick = () => busy(b, async () => { await api("POST", `/api/admin/masters/${b.dataset.unblock}/action`, { action: "unblock" }); toast("Розблоковано"); re(); }));
+    $$("[data-deact]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Деактивувати майстра?", "", "Деактивувати", true)) busy(b, async () => { await api("POST", `/api/admin/masters/${b.dataset.deact}/action`, { action: "deactivate", reason: "За результатами розгляду скарги" }); toast("Деактивовано"); re(); }); });
+    $$("[data-close]", el).forEach((b) => b.onclick = async () => { const r = await prompt2("Закрити скаргу", [{ k: "resolution", label: "Рішення", type: "textarea" }], "Закрити"); if (r) busy(b, async () => { await api("POST", `/api/admin/complaints/${b.dataset.close}`, { status: "closed", resolution: r.resolution }); toast("Скаргу закрито"); re(); }); });
+  }
+
+  const KINDS = { replace: "Заміна майстра", cancel: "Скасування", time: "Зміна часу", dispute: "Претензія", other: "Питання", master_cancel: "Майстер просить скасувати" };
+  async function pTickets(box) {
+    const rows = await api("GET", "/api/admin/tickets");
+    const el = page(box, rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>№</th><th>Тип</th><th>Від</th><th>Замовлення</th><th>Останнє повідомлення</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
+      ${rows.map((t) => `<tr class="click" data-id="${t.id}"><td class="bold">${t.id}</td><td>${esc(KINDS[t.kind] || t.kind)}</td><td>${esc(t.first_name)} ${t.from_master ? '<span class="pill b">майстер</span>' : ""}</td><td>${t.order_id ? "№" + t.order_id : "-"}</td><td class="small" style="max-width:320px">${esc((t.last_text || "").slice(0, 90))}</td><td>${dt(t.created_at)}</td><td>${t.status === "open" ? '<span class="pill">Відкрите</span>' : '<span class="pill gr">Закрите</span>'}</td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Звернень немає</div>');
+    $$("tr[data-id]", el).forEach((r) => r.onclick = () => ticketDrawer(+r.dataset.id, () => pTickets(box)));
+  }
+  async function ticketDrawer(id, reload) {
+    const t = await api("GET", `/api/admin/tickets/${id}`);
+    drawer(`Звернення №${t.id}`, `<div class="card"><div class="between"><div><b>${esc(KINDS[t.kind] || t.kind)}</b><div class="small muted">${esc(t.first_name)}, ${esc(t.phone || "")} ${t.order_id ? "· замовлення №" + t.order_id : ""}</div></div>${t.status === "open" ? '<span class="pill">Відкрите</span>' : '<span class="pill gr">Закрите</span>'}</div></div>
+      <div class="chatlog mt">${t.messages.map((m) => `<div class="bub ${m.author === "admin" ? "master" : ""}">${esc(m.text)}<div class="t">${m.author === "admin" ? "Адміністратор " + esc(m.admin_name || "") : "Користувач"} · ${dt(m.created_at)}</div></div>`).join("")}</div>
+      ${t.status === "open" ? `<div class="f mt"><textarea class="ta" id="rp" placeholder="Відповідь (надійде в Telegram)"></textarea></div><div class="row"><button class="btn p" id="snd">Відповісти</button>${t.order_id ? '<button class="btn l" id="ord">Відкрити замовлення</button>' : ""}<button class="btn g" id="cls">Закрити звернення</button></div>` : ""}`, (db) => {
+      const s = $("#snd", db);
+      if (s) s.onclick = () => busy(s, async () => { await api("POST", `/api/admin/tickets/${id}/reply`, { text: $("#rp", db).value }); toast("Відповідь надіслано"); ticketDrawer(id, reload); });
+      const c = $("#cls", db);
+      if (c) c.onclick = () => busy(c, async () => { await api("POST", `/api/admin/tickets/${id}/close`); toast("Закрито"); closeDrawer(); reload(); });
+      const o = $("#ord", db);
+      if (o) o.onclick = () => orderDrawer(t.order_id);
+    });
+  }
+
+  async function pCatalog(box) {
+    const cats = await api("GET", "/api/admin/categories");
+    const el = page(box, `<div class="row" style="margin-bottom:14px"><button class="btn p" id="addc">${ic("plus", "sm")}Нова категорія</button><span class="small muted">Зміни одразу з'являються у формах заявок і реєстрації майстрів</span></div>
+      <div class="grid g2 stagger">${cats.map((c) => `<div class="cat-card"><div class="between"><div class="row"><b>${esc(c.name)}</b>${c.active ? "" : '<span class="pill gr">прихована</span>'}</div>
+        <div class="row"><button class="btn l sm" data-ec="${c.id}">${ic("edit", "sm")}</button><button class="btn r sm" data-dc="${c.id}">${ic("trash", "sm")}</button></div></div>
+        <div class="mt">${c.services.map((s) => `<div class="svc"><span class="grow ${s.active ? "" : "muted"}">${esc(s.name)}${s.active ? "" : " (прихована)"}</span><button class="btn l sm" data-es="${s.id}" data-c="${c.id}">${ic("edit", "sm")}</button><button class="btn r sm" data-ds="${s.id}">${ic("trash", "sm")}</button></div>`).join("")}</div>
+        <button class="btn l sm mt" data-as="${c.id}">${ic("plus", "sm")}Послуга</button></div>`).join("")}</div>`);
+    const re = () => pCatalog(box);
+    const iconOpts = ICONS.map((i) => [i, i]);
+    $("#addc", el).onclick = async () => { const r = await prompt2("Нова категорія", [{ k: "name", label: "Назва" }, { k: "icon", label: "Іконка", type: "select", v: "tools", options: iconOpts }, { k: "sort", label: "Порядок", type: "number", v: cats.length }]); if (r && r.name) { await api("POST", "/api/admin/categories", r).catch((e) => toast(e.message, true)); re(); } };
+    $$("[data-ec]", el).forEach((b) => b.onclick = async () => { const c = cats.find((x) => x.id === +b.dataset.ec); const r = await prompt2("Категорія", [{ k: "name", label: "Назва", v: c.name }, { k: "icon", label: "Іконка", type: "select", v: c.icon, options: iconOpts }, { k: "sort", label: "Порядок", type: "number", v: c.sort }, { k: "active", label: "Показувати", type: "select", v: c.active ? "1" : "", options: [["1", "Так"], ["", "Ні"]] }]); if (r) { r.active = !!r.active; await api("PUT", `/api/admin/categories/${c.id}`, r).catch((e) => toast(e.message, true)); re(); } });
+    $$("[data-dc]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити категорію?", "Якщо вона використовується в замовленнях, її буде приховано.", "Видалити", true)) { const r = await api("DELETE", `/api/admin/categories/${b.dataset.dc}`); toast(r.soft ? "Категорію приховано" : "Видалено"); re(); } });
+    $$("[data-as]", el).forEach((b) => b.onclick = async () => { const r = await prompt2("Нова послуга", [{ k: "name", label: "Назва" }]); if (r && r.name) { await api("POST", "/api/admin/services", { name: r.name, category_id: +b.dataset.as }); re(); } });
+    $$("[data-es]", el).forEach((b) => b.onclick = async () => { const s = cats.find((c) => c.id === +b.dataset.c).services.find((x) => x.id === +b.dataset.es); const r = await prompt2("Послуга", [{ k: "name", label: "Назва", v: s.name }, { k: "active", label: "Показувати", type: "select", v: s.active ? "1" : "", options: [["1", "Так"], ["", "Ні"]] }]); if (r) { await api("PUT", `/api/admin/services/${s.id}`, { name: r.name, active: !!r.active }); re(); } });
+    $$("[data-ds]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити послугу?", "", "Видалити", true)) { const r = await api("DELETE", `/api/admin/services/${b.dataset.ds}`); toast(r.soft ? "Послугу приховано" : "Видалено"); re(); } });
+  }
+
+  async function pGeo(box) {
+    const regs = await api("GET", "/api/admin/geo");
+    const main = S.admin.is_main;
+    const sw = (kind, id, field, val, label) => `<label class="sw-l"><span class="sw"><input type="checkbox" data-sw="${kind}:${id}:${field}" ${val ? "checked" : ""} ${main ? "" : "disabled"}><span></span></span>${label}</label>`;
+    const el = page(box, `${main ? `<div class="row" style="margin-bottom:14px"><button class="btn p" id="addr">${ic("plus", "sm")}Область</button></div>` : '<div class="small muted" style="margin-bottom:12px">Змінювати географію може лише головний адміністратор</div>'}
+      <div class="stagger">${regs.map((r) => `<div class="tree-r">
+        <div class="geo-row lvl0"><div class="geo-nm"><b>${esc(r.name)} обл.</b></div><div class="geo-ctl">${sw("region", r.id, "active", r.active, "активна")}${main ? `<button class="btn l sm" data-add="district:${r.id}">${ic("plus", "sm")}Район</button><button class="btn r sm" data-del="region:${r.id}" title="Видалити">${ic("trash", "sm")}</button>` : ""}</div></div>
+        ${r.districts.map((dd) => `<div class="tree-d">
+          <div class="geo-row"><div class="geo-nm"><span class="bold">${esc(dd.name)} р-н</span></div><div class="geo-ctl">${sw("district", dd.id, "active", dd.active, "активний")}${main ? `<button class="btn l sm" data-add="city:${dd.id}">${ic("plus", "sm")}Нас. пункт</button><button class="btn r sm" data-del="district:${dd.id}" title="Видалити">${ic("trash", "sm")}</button>` : ""}</div></div>
+          ${dd.cities.map((c) => `<div class="geo-row city"><div class="geo-nm">${ic("geo", "sm")}<span>${esc(c.name)}</span></div><div class="geo-ctl">${sw("city", c.id, "active", c.active, "обслуговується")}${sw("city", c.id, "accepting", c.accepting, "приймає заявки")}${main ? `<button class="btn r sm" data-del="city:${c.id}" title="Видалити">${ic("trash", "sm")}</button>` : ""}</div></div>`).join("")}</div>`).join("")}</div>`).join("")}</div>
+      <div class="small muted mt">«Приймає заявки» вимикає лише нові заявки в місті. Уже призначені замовлення продовжують виконуватися.</div>`);
+    const re = () => pGeo(box);
+    $$("[data-sw]", el).forEach((i) => i.onchange = async () => { const [k, id, f] = i.dataset.sw.split(":"); try { await api("PATCH", `/api/admin/geo/${k}/${id}`, { [f]: i.checked }); toast("Збережено"); } catch (e) { i.checked = !i.checked; toast(e.message, true); } });
+    const a = $("#addr", el); if (a) a.onclick = async () => { const r = await prompt2("Нова область", [{ k: "name", label: "Назва (без «обл.»)" }], "Додати"); if (r && r.name) { await api("POST", "/api/admin/geo/region", r); re(); } };
+    $$("[data-add]", el).forEach((b) => b.onclick = async () => { const [k, pid] = b.dataset.add.split(":"); const r = await prompt2(k === "district" ? "Новий район" : "Новий населений пункт", [{ k: "name", label: "Назва" }], "Додати"); if (r && r.name) { await api("POST", `/api/admin/geo/${k}`, { name: r.name, parent_id: +pid }); re(); } });
+    $$("[data-del]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити?", "Якщо територія використовується, її буде деактивовано.", "Видалити", true)) { const [k, id] = b.dataset.del.split(":"); const r = await api("DELETE", `/api/admin/geo/${k}/${id}`); toast(r.soft ? "Деактивовано" : "Видалено"); re(); } });
+  }
+
+  function readImage(file, max = 1800) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) return reject(new Error("Оберіть зображення"));
+      const fr = new FileReader();
+      fr.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, max / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.88));
+        };
+        img.onerror = () => reject(new Error("Не вдалося прочитати зображення"));
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function bannerForm(b) {
+    let fileId = b ? b.file_id : null;
+    const emptyDrop = `<div>${ic("banners")}<div class="small mt">Натисніть, щоб обрати файл</div><div class="small muted">Рекомендовано 1200×400 (3:1), JPG або PNG</div></div>`;
+    return modal(`<h3>${b ? "Редагувати банер" : "Новий банер"}</h3>
+      <div class="f"><label>Зображення</label>
+        <label class="ban-drop" id="drop"><span id="dropv">${fileId ? `<img src="${file(fileId)}">` : emptyDrop}</span><input type="file" accept="image/*" id="bf" hidden></label></div>
+      <div class="f"><label>Назва (для себе)</label><input class="inp" id="bt" value="${esc(b ? b.title : "")}" placeholder="Напр. Domovoy будматеріали"></div>
+      <div class="f"><label>Посилання при натисканні (необов'язково)</label><input class="inp" id="bl" value="${esc(b ? b.link : "")}" placeholder="https://..."></div>
+      <div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn p grow" data-ok>${b ? "Зберегти" : "Додати банер"}</button></div>`, (bd, close) => {
+      $("#bf", bd).onchange = async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const drop = $("#drop", bd);
+        drop.classList.add("loading");
+        try {
+          const data = await readImage(f);
+          const r = await api("POST", "/api/admin/files", { data });
+          fileId = r.id;
+          $("#dropv", bd).innerHTML = `<img src="${file(fileId)}">`;
+        } catch (er) { toast(er.message, true); }
+        drop.classList.remove("loading");
+        e.target.value = "";
+      };
+      $("[data-ok]", bd).onclick = (e) => busy(e.currentTarget, async () => {
+        if (!fileId) throw new Error("Завантажте зображення");
+        const link = $("#bl", bd).value.trim();
+        if (link && !/^https?:\/\//.test(link)) throw new Error("Посилання має починатися з https://");
+        const body = { file_id: fileId, title: $("#bt", bd).value.trim(), link };
+        if (b) await api("PUT", `/api/admin/banners/${b.id}`, body); else await api("POST", "/api/admin/banners", body);
+        close(true);
+      });
+    });
+  }
+
+  async function pBanners(box) {
+    const d = await api("GET", "/api/admin/banners");
+    const items = d.items;
+    const activeN = items.filter((x) => x.active).length;
+    const el = page(box, `
+      <div class="card ban-head">
+        <div class="grow"><b>Банер на головній клієнта</b><div class="small muted">Показується між пошуком і категоріями. ${activeN > 1 ? `Активних ${activeN}, вони змінюються автоматично.` : activeN === 1 ? "Активний 1 банер, він показується постійно." : "Зараз активних банерів немає, блок прихований."}</div></div>
+        <div class="row ban-iv"><label class="small muted" style="white-space:nowrap">Зміна кожні</label><input class="inp" id="iv" type="number" min="2" max="60" value="${esc(d.interval)}" style="width:76px"><span class="small muted">сек</span><button class="btn l sm" id="ivs">Зберегти</button></div>
+      </div>
+      <div class="row mt2" style="margin-bottom:14px"><button class="btn p" id="add">${ic("plus", "sm")}Додати банер</button></div>
+      ${items.length ? `<div class="ban-list stagger">${items.map((b, i) => `<div class="ban-card ${b.active ? "" : "off"}">
+          <img src="${file(b.file_id)}" alt="">
+          <div class="ban-info"><div class="bold">${esc(b.title || "Без назви")}</div>${b.link ? `<div class="small muted ell">${ic("link", "sm")} ${esc(b.link)}</div>` : '<div class="small muted">Без посилання</div>'}</div>
+          <div class="ban-ctl">
+            <label class="sw-l"><span class="sw"><input type="checkbox" data-act="${b.id}" ${b.active ? "checked" : ""}><span></span></span>показувати</label>
+            <div class="row">
+              <button class="btn l sm" data-mv="${i}:-1" ${i === 0 ? "disabled" : ""} title="Вище">${ic("up", "sm")}</button>
+              <button class="btn l sm" data-mv="${i}:1" ${i === items.length - 1 ? "disabled" : ""} title="Нижче">${ic("down", "sm")}</button>
+              <button class="btn l sm" data-ed="${b.id}" title="Редагувати">${ic("edit", "sm")}</button>
+              <button class="btn r sm" data-del="${b.id}" title="Видалити">${ic("trash", "sm")}</button>
+            </div>
+          </div></div>`).join("")}</div>` : `<div class="empty">${ic("banners")}<div class="mt">Банерів ще немає. Додайте перший, і він з'явиться в застосунку.</div></div>`}`);
+    const re = () => pBanners(box);
+    $("#add", el).onclick = async () => { if (await bannerForm(null)) { toast("Банер додано"); re(); } };
+    $("#ivs", el).onclick = (e) => busy(e.currentTarget, async () => { const r = await api("PUT", "/api/admin/banner-interval", { interval: $("#iv", el).value }); $("#iv", el).value = r.interval; toast("Інтервал збережено"); });
+    $$("[data-ed]", el).forEach((b) => b.onclick = async () => { if (await bannerForm(items.find((x) => x.id === +b.dataset.ed))) { toast("Збережено"); re(); } });
+    $$("[data-act]", el).forEach((i) => i.onchange = async () => { try { await api("PUT", `/api/admin/banners/${i.dataset.act}`, { active: i.checked }); re(); } catch (e) { i.checked = !i.checked; toast(e.message, true); } });
+    $$("[data-del]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити банер?", "Він зникне із застосунку.", "Видалити", true)) busy(b, async () => { await api("DELETE", `/api/admin/banners/${b.dataset.del}`); toast("Видалено"); re(); }); });
+    $$("[data-mv]", el).forEach((b) => b.onclick = () => busy(b, async () => {
+      const [i, dir] = b.dataset.mv.split(":").map(Number);
+      const ids = items.map((x) => x.id);
+      [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
+      await api("POST", "/api/admin/banners/order", { ids });
+      re();
+    }));
+  }
+
+  async function pReviews(box) {
+    const rows = await api("GET", "/api/admin/reviews");
+    const el = page(box, rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Дата</th><th>Майстер</th><th>Клієнт</th><th>Оцінка</th><th>Коментар</th><th></th></tr></thead><tbody>
+      ${rows.map((r) => `<tr style="${r.hidden ? "opacity:.55" : ""}"><td>${d(r.created_at)}</td><td>${esc(r.master_first)} ${esc(r.master_last)}</td><td>${esc(r.client_name)}</td><td style="color:var(--y2);white-space:nowrap">${"★".repeat(r.rating)}<span style="color:#ddd">${"★".repeat(5 - r.rating)}</span></td><td class="small" style="max-width:340px">${esc(r.comment || "")}</td>
+        <td><button class="btn ${r.hidden ? "g" : "l"} sm" data-t="${r.id}">${r.hidden ? "Відновити" : "Приховати"}</button></td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Відгуків ще немає</div>');
+    $$("[data-t]", el).forEach((b) => b.onclick = () => busy(b, async () => { await api("POST", `/api/admin/reviews/${b.dataset.t}/toggle`); pReviews(box); }));
+  }
+
+  async function pSubs(box) {
+    const rows = await api("GET", "/api/admin/subscriptions");
+    const MT = { online: "Онлайн", manual: "Переказ", free: "Безкоштовно" };
+    const PS = { success: ["Оплачено", "g"], pending: ["Очікує підтвердження", ""], rejected: ["Відхилено", "r"], failed: ["Помилка", "r"], reversed: ["Повернено", "r"] };
+    const el = page(box, rows.length ? `<div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Майстер</th><th>Дата</th><th>Сума</th><th>Спосіб</th><th>Період</th><th>Статус</th><th></th></tr></thead><tbody>
+      ${rows.map((p) => `<tr><td>${esc(p.first_name)} ${esc(p.last_name)}<div class="small muted">діє до ${d(p.sub_until)}</div></td><td>${dt(p.created_at)}</td><td>${money(p.amount)}</td><td>${MT[p.method] || p.method}${p.note ? `<div class="small muted">${esc(p.note)}</div>` : ""}</td><td>${p.period_from ? d(p.period_from) + " - " + d(p.period_to) : "-"}</td><td>${pill(PS, p.status)}</td>
+        <td>${p.status === "pending" && p.method === "manual" ? `<div class="row"><button class="btn g sm" data-ok="${p.id}">Підтвердити</button><button class="btn r sm" data-no="${p.id}">Відхилити</button></div>` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : '<div class="empty">Оплат підписок ще немає</div>');
+    $$("[data-ok]", el).forEach((b) => b.onclick = () => busy(b, async () => { await api("POST", `/api/admin/payments/${b.dataset.ok}/confirm`); toast("Підписку продовжено на 30 днів"); pSubs(box); }));
+    $$("[data-no]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Відхилити оплату?", "Майстер отримає повідомлення.", "Відхилити", true)) busy(b, async () => { await api("POST", `/api/admin/payments/${b.dataset.no}/reject`); pSubs(box); }); });
+  }
+
+  const PM = { online: "Онлайн", manual: "Вручну", free: "Безкоштовно" };
+  const PSt = { success: "Успішно", pending: "Очікує", failed: "Помилка", rejected: "Відхилено", reversed: "Повернено" };
+  async function pFinance(box) {
+    const [s, pays] = await Promise.all([api("GET", "/api/admin/stats"), api("GET", "/api/admin/payments")]);
+    const f = s.finance || {};
+    const max = Math.max(1, ...s.monthly.map((m) => m.received));
+    const stat = (icn, v, l, suf) => `<div class="card stat"><div class="ico">${ic(icn)}</div><div><div class="v" data-count="${Number(v) || 0}" data-suf="${suf || ""}">0</div><div class="l">${l}</div></div></div>`;
+    const el = page(box, `<div class="grid g4 stagger">
+        ${stat("money", f.total_income, "Загальний дохід, грн")}${stat("finance", f.commission_income, "Дохід від комісій, грн")}${stat("subscriptions", f.subscription_income, "Дохід від підписок, грн")}${stat("orders", f.orders_turnover, "Оборот замовлень, грн")}
+        ${stat("refresh", f.refunds, "Повернено, грн")}${stat("subscriptions", s.subs_active, "Активних підписок")}${stat("masters", s.masters_active, "Активних майстрів")}${stat("alert", s.masters_blocked, "Заблокованих майстрів")}
+        ${stat("clients", s.clients, "Зареєстровано користувачів")}${stat("masters", s.masters, "Зареєстровано майстрів")}
+      </div>
+      <div class="sec-t">Замовлення по місяцях</div>
+      <div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Місяць</th><th style="width:34%">Отримано</th><th>Призначено</th><th>Виконано</th><th>Скасовано</th></tr></thead><tbody>
+        ${s.monthly.map((m) => `<tr><td class="bold">${m.month}</td><td><div class="row"><span style="width:30px">${m.received}</span><div class="bar grow"><i style="width:${(m.received / max) * 100}%"></i></div></div></td><td>${m.assigned}</td><td>${m.done}</td><td>${m.cancelled}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Даних ще немає</td></tr>'}</tbody></table></div></div>
+      <div class="sec-t">Статистика платежів</div>
+      <div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Тип</th><th>Спосіб</th><th>Статус</th><th>Кількість</th><th>Сума</th></tr></thead><tbody>
+        ${(s.payments_by_method || []).map((p) => `<tr><td>${p.kind === "order" ? "Замовлення" : "Підписка"}</td><td>${PM[p.method] || p.method}</td><td>${PSt[p.status] || p.status}</td><td>${p.c}</td><td>${money(p.sum)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">Платежів ще немає</td></tr>'}</tbody></table></div></div>
+      <div class="sec-t">Останні платежі</div>
+      <div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Дата</th><th>Тип</th><th>Майстер</th><th>Сума</th><th>Комісія</th><th>Спосіб</th><th>Статус</th></tr></thead><tbody>
+        ${pays.slice(0, 100).map((p) => `<tr><td>${dt(p.created_at)}</td><td>${p.kind === "order" ? "Замовлення №" + p.order_id : "Підписка"}</td><td>${esc((p.first_name || "") + " " + (p.last_name || ""))}</td><td>${money(p.amount)}</td><td>${p.kind === "order" ? money(p.commission) : "-"}</td><td>${PM[p.method] || p.method}</td><td>${PSt[p.status] || p.status}</td></tr>`).join("") || '<tr><td colspan="7" class="muted">Платежів ще немає</td></tr>'}</tbody></table></div></div>`);
+    countUp(el);
+  }
+
+  async function pSettings(box) {
+    const s = await api("GET", "/api/admin/settings");
+    const F = [["commission_pct", "Комісія платформи, %", "number"], ["subscription_price_usd", "Вартість підписки, $ на місяць", "number"], ["usd_rate", "Резервний курс USD (якщо API monobank недоступне)", "number"], ["free_days", "Безкоштовний період, днів", "number"], ["grace_days", "Пільговий період після завершення, днів", "number"], ["offer_hours", "Час на відповіді майстрів, годин", "number"], ["max_offers", "Максимум пропозицій для клієнта", "number"]];
+    const el = page(box, `<div class="card" style="max-width:640px"><div class="small muted" style="margin-bottom:14px">Нові налаштування діють для майбутніх розрахунків. Завершені замовлення не перераховуються.</div>
+      ${F.map(([k, l, t]) => `<div class="f"><label>${l}</label><input class="inp" data-k="${k}" type="${t}" step="0.01" value="${esc(s[k])}"></div>`).join("")}
+      <div class="f"><label>Реквізити компанії для оплати підписки переказом</label><textarea class="ta" data-k="company_requisites">${esc(s.company_requisites || "")}</textarea></div>
+      <button class="btn p" id="sv">Зберегти</button></div>`);
+    $("#sv", el).onclick = (e) => busy(e.currentTarget, async () => { const o = {}; $$("[data-k]", el).forEach((i) => o[i.dataset.k] = i.value); await api("PUT", "/api/admin/settings", o); toast("Налаштування збережено"); });
+  }
+
+  async function pAdmins(box) {
+    const rows = await api("GET", "/api/admin/admins");
+    const el = page(box, `<div class="row" style="margin-bottom:14px"><button class="btn p" id="add">${ic("plus", "sm")}Новий адміністратор</button></div>
+      <div class="tbl"><div class="tbl-wrap"><table><thead><tr><th>Логін</th><th>Ім'я</th><th>Роль</th><th>Права</th><th>Telegram</th><th>Стан</th><th></th></tr></thead><tbody>
+      ${rows.map((a) => `<tr><td class="bold">${esc(a.login)}</td><td>${esc(a.name)}</td><td>${a.is_main ? '<span class="pill d">Головний</span>' : "Адміністратор"}</td><td class="small">${a.is_main ? "Усі" : a.perms.map((p) => PERM_LABELS[p] || p).join(", ") || "-"}</td><td>${a.tg_connected ? '<span class="pill g">так</span>' : '<span class="pill gr">ні</span>'}</td><td>${a.active ? '<span class="pill g">активний</span>' : '<span class="pill r">вимкнено</span>'}</td>
+        <td><div class="row"><button class="btn l sm" data-e="${a.id}">${ic("edit", "sm")}</button>${a.is_main ? "" : `<button class="btn r sm" data-d="${a.id}">${ic("trash", "sm")}</button>`}</div></td></tr>`).join("")}</tbody></table></div></div>
+      <div class="small muted mt">Щоб адміністратор отримував Telegram-сповіщення, він має написати боту: /admin логін пароль</div>`);
+    const form = (a) => modal(`<h3>${a ? "Редагувати" : "Новий адміністратор"}</h3>
+      ${a ? "" : '<div class="f"><label>Логін</label><input class="inp" id="lg"></div>'}
+      <div class="f"><label>Ім'я</label><input class="inp" id="nm" value="${esc(a ? a.name : "")}"></div>
+      <div class="f"><label>${a ? "Новий пароль (необов'язково)" : "Пароль (від 8 символів)"}</label><input class="inp" id="pw" type="password"></div>
+      ${a && a.is_main ? "" : `<div class="f"><label>Права доступу</label><div>${Object.entries(PERM_LABELS).map(([k, l]) => `<span class="perm ${a && a.perms.includes(k) ? "on" : !a && ["orders", "masters", "complaints", "tickets", "subscriptions"].includes(k) ? "on" : ""}" data-p="${k}">${l}</span>`).join("")}</div></div>
+      ${a ? `<div class="f"><label class="row" style="gap:8px"><span class="sw"><input type="checkbox" id="ac" ${a.active ? "checked" : ""}><span></span></span>Активний</label></div>` : ""}`}
+      <div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn p grow" data-ok>Зберегти</button></div>`, (bd, close) => {
+      $$(".perm", bd).forEach((p) => p.onclick = () => p.classList.toggle("on"));
+      $("[data-ok]", bd).onclick = (e) => busy(e.currentTarget, async () => {
+        const body = { name: $("#nm", bd).value, password: $("#pw", bd).value, perms: $$(".perm.on", bd).map((p) => p.dataset.p) };
+        if (a) { const ac = $("#ac", bd); if (ac) body.active = ac.checked; if (a.is_main) delete body.perms; await api("PUT", `/api/admin/admins/${a.id}`, body); }
+        else { body.login = $("#lg", bd).value.trim(); await api("POST", "/api/admin/admins", body); }
+        close(true); toast("Збережено"); pAdmins(box);
+      });
+    });
+    $("#add", el).onclick = () => form(null);
+    $$("[data-e]", el).forEach((b) => b.onclick = () => form(rows.find((a) => a.id === +b.dataset.e)));
+    $$("[data-d]", el).forEach((b) => b.onclick = async () => { if (await confirmBox("Видалити адміністратора?", "", "Видалити", true)) busy(b, async () => { await api("DELETE", `/api/admin/admins/${b.dataset.d}`); toast("Видалено"); pAdmins(box); }); });
+  }
+
+  async function boot() {
+    const h = location.hash.slice(1);
+    if (h && PAGES.find((p) => p[0] === h)) S.page = h;
+    if (!S.token) return renderLogin();
+    try { const r = await api("GET", "/api/admin/me"); S.admin = r.admin; renderShell(); setInterval(refreshCounts, 60000); }
+    catch (e) { renderLogin(); }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
