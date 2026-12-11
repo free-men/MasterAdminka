@@ -221,6 +221,18 @@ tbody tr.click:hover{background:#fbf8ec}
   .toasts{left:12px;right:12px;top:12px}
   .toast{max-width:none}
 }
+
+.po-alert{display:flex;align-items:center;gap:14px;background:var(--ys);border:1.5px solid var(--y2);border-radius:18px;padding:14px 16px;margin-bottom:16px;cursor:pointer;animation:pop .45s var(--spring) both}
+.po-alert>.icon{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--y);color:#1b1b1d}
+.po-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.po-card.pending{border-left:4px solid var(--y2)}
+.po-card.paid{border-left:4px solid var(--g)}
+.po-card.cancelled{border-left:4px solid var(--r);opacity:.75}
+.po-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#f7f7f9;border-radius:14px;padding:12px 14px}
+.po-big b{font-size:18px;color:#1b1b1d}
+.po-req{background:#fafafb;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px}
+.po-req .btn{margin-right:6px}
+@media(max-width:700px){.po-sum{grid-template-columns:1fr 1fr}.po-big{grid-column:1/-1}.po-alert{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -238,6 +250,8 @@ const API_URL = "https://masterback-production.up.railway.app";
     masters: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     clients: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     complaints: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    payouts: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     feedback: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
     tickets: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     catalog: '<path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
@@ -258,10 +272,10 @@ const API_URL = "https://masterback-production.up.railway.app";
   const PAGES = [
     ["dash", "Головна", null], ["orders", "Замовлення", "orders"], ["masters", "Майстри", "masters"], ["clients", "Клієнти", "clients"],
     ["complaints", "Скарги", "complaints"], ["tickets", "Звернення", "tickets"], ["feedback", "Служба підтримки", "tickets"], ["catalog", "Категорії та послуги", "catalog"], ["geo", "Географія", "geo"],
-    ["reviews", "Відгуки", "reviews"], ["banners", "Рекламні банери", "banners"], ["subscriptions", "Підписки", "subscriptions"], ["finance", "Фінанси та статистика", "finance"],
+    ["reviews", "Відгуки", "reviews"], ["banners", "Рекламні банери", "banners"], ["payouts", "Виплати майстрам", "payouts"], ["subscriptions", "Підписки", "subscriptions"], ["finance", "Фінанси та статистика", "finance"],
     ["settings", "Налаштування", "main"], ["admins", "Адміністратори", "main"],
   ];
-  const PERM_LABELS = { orders: "Замовлення", masters: "Майстри", clients: "Клієнти", complaints: "Скарги", tickets: "Звернення", catalog: "Категорії", geo: "Географія", reviews: "Відгуки", banners: "Банери", subscriptions: "Підписки та оплати", finance: "Фінанси" };
+  const PERM_LABELS = { orders: "Замовлення", masters: "Майстри", clients: "Клієнти", complaints: "Скарги", tickets: "Звернення", catalog: "Категорії", geo: "Географія", reviews: "Відгуки", banners: "Банери", payouts: "Виплати майстрам", subscriptions: "Підписки та оплати", finance: "Фінанси" };
   const ST = { waiting: ["Очікує відгуків", ""], assigned: ["Майстра призначено", "b"], in_work: ["У роботі", "b"], done: ["Виконано", "g"], cancelled: ["Скасовано", "r"] };
   const MST = { pending: ["Очікує активації", ""], active: ["Активний", "g"], blocked: ["Заблокований", "r"], deactivated: ["Деактивований", "gr"] };
   const ICONS = ["wrench", "zap", "door", "washer", "sofa", "truck", "loader", "van", "brush", "tools", "hammer", "flame"];
@@ -396,12 +410,13 @@ const API_URL = "https://masterback-production.up.railway.app";
     $("#sidebd").onclick = () => $("#side").classList.remove("open");
     $("#rf").onclick = () => show();
     show();
+    if (can("payouts")) api("GET", "/api/admin/stats").then((s) => { if (s.payouts_pending) toast(`Є ${s.payouts_pending} ${s.payouts_pending === 1 ? "заявка" : s.payouts_pending < 5 ? "заявки" : "заявок"} на виведення коштів на ${money(s.payouts_pending_sum)}`); }).catch(() => {});
   }
 
   async function refreshCounts() {
     try {
       const s = await api("GET", "/api/admin/stats");
-      const c = { feedback: s.feedback_new, orders: s.orders_waiting_admin, masters: s.masters_pending, complaints: s.complaints_open, tickets: s.tickets_open, subscriptions: s.manual_pending };
+      const c = { payouts: s.payouts_pending, feedback: s.feedback_new, orders: s.orders_waiting_admin, masters: s.masters_pending, complaints: s.complaints_open, tickets: s.tickets_open, subscriptions: s.manual_pending };
       Object.entries(c).forEach(([k, v]) => { const el = $(`[data-cnt="${k}"]`); if (el) { el.textContent = v; el.style.display = v ? "" : "none"; } });
       return s;
     } catch (e) { return null; }
@@ -413,7 +428,7 @@ const API_URL = "https://masterback-production.up.railway.app";
     $("#ttl").textContent = p[1];
     const box = $("#page");
     box.innerHTML = `<div class="page">${'<div class="skel"></div>'.repeat(6)}</div>`;
-    const fn = { dash: pDash, orders: pOrders, masters: pMasters, clients: pClients, complaints: pComplaints, tickets: pTickets, feedback: pFeedback, catalog: pCatalog, geo: pGeo, reviews: pReviews, banners: pBanners, subscriptions: pSubs, finance: pFinance, settings: pSettings, admins: pAdmins }[S.page];
+    const fn = { dash: pDash, orders: pOrders, masters: pMasters, clients: pClients, complaints: pComplaints, tickets: pTickets, feedback: pFeedback, payouts: pPayouts, catalog: pCatalog, geo: pGeo, reviews: pReviews, banners: pBanners, subscriptions: pSubs, finance: pFinance, settings: pSettings, admins: pAdmins }[S.page];
     fn(box).catch((e) => { box.innerHTML = `<div class="page"><div class="empty">${esc(e.message)}</div></div>`; });
     refreshCounts();
   }
@@ -430,7 +445,7 @@ const API_URL = "https://masterback-production.up.railway.app";
     const s = await api("GET", "/api/admin/stats");
     const stat = (icn, v, l, suf = "") => `<div class="card stat"><div class="ico">${ic(icn)}</div><div><div class="v" data-count="${v}" data-suf="${suf}">0</div><div class="l">${l}</div></div></div>`;
     const tiles = PAGES.filter((p) => p[0] !== "dash" && can(p[2]));
-    const el = page(box, `
+    const el = page(box, `${s.payouts_pending && can("payouts") ? `<div class="po-alert" id="poa">${ic("payouts")}<div class="grow"><b>У вас ${s.payouts_pending} ${s.payouts_pending === 1 ? "заявка" : s.payouts_pending < 5 ? "заявки" : "заявок"} на виведення коштів</b><div class="small">Майстрам треба перерахувати ${money(s.payouts_pending_sum)}</div></div><button class="btn d sm">Перейти</button></div>` : ""}
       <div class="grid g4 stagger">
         ${stat("orders", s.orders_waiting_admin, "Заявок чекають призначення")}
         ${stat("masters", s.masters_pending, "Майстрів чекають активації")}
@@ -445,6 +460,7 @@ const API_URL = "https://masterback-production.up.railway.app";
       <div class="tiles stagger">${tiles.map((p) => `<div class="tile" data-p="${p[0]}">${ic(p[0])}${p[1]}</div>`).join("")}</div>`);
     countUp(el);
     $$(".tile", el).forEach((t) => t.onclick = () => { S.page = t.dataset.p; show(); });
+    const poa = $("#poa", el); if (poa) poa.onclick = () => { S.page = "payouts"; show(); };
   }
 
   async function pOrders(box) {
@@ -578,7 +594,7 @@ const API_URL = "https://masterback-production.up.railway.app";
         ${m.status !== "deactivated" ? '<button class="btn l sm" data-a="deactivate">Деактивувати</button>' : '<button class="btn g sm" data-a="activate">Активувати знову</button>'}
         <button class="btn l sm" data-a="edit">Категорія, split ID, підписка</button>
         ${S.admin.is_main ? '<button class="btn r sm" data-a="delete">Видалити акаунт</button>' : ""}
-      </div><div class="small muted mt">Split ID отримувача (monobank) потрібен для автоматичного розподілу 85/15 при оплаті. Зараз: <b>${esc(m.split_receiver_id || "не вказано")}</b></div></div>
+      </div><div class="small muted mt">Виплати майстру робляться вручну з розділу «Виплати майстрам» на його реквізити.</div></div>
       ${m.complaints.length ? `<div class="card mt"><div class="bold">Скарги</div>${m.complaints.map((c) => `<div class="between mt small"><span>${dt(c.created_at)} · ${esc(c.reason)}</span>${c.status === "open" ? '<span class="pill r">відкрита</span>' : '<span class="pill gr">закрита</span>'}</div>`).join("")}</div>` : ""}
       ${m.subscriptions.length ? `<div class="card mt"><div class="bold">Оплати підписки</div>${m.subscriptions.map((p) => `<div class="between mt small"><span>${dt(p.created_at)} · ${p.method === "free" ? "безкоштовно" : p.method === "manual" ? "переказ" : "онлайн"} · ${d(p.period_from)} - ${d(p.period_to)}</span><span>${money(p.amount)} ${pill({ success: ["успішно", "g"], pending: ["очікує", ""], rejected: ["відхилено", "r"], failed: ["помилка", "r"] }, p.status)}</span></div>`).join("")}</div>` : ""}
       ${m.orders.length ? `<div class="card mt"><div class="bold">Останні замовлення</div>${m.orders.map((o) => `<div class="between mt small"><span>№${o.id} · ${d(o.created_at)}</span><span>${money(o.price)} ${pill(ST, o.status)}</span></div>`).join("")}</div>` : ""}
@@ -668,6 +684,67 @@ const API_URL = "https://masterback-production.up.railway.app";
       if (c) c.onclick = () => busy(c, async () => { await api("POST", `/api/admin/tickets/${id}/close`); toast("Закрито"); closeDrawer(); reload(); });
       const o = $("#ord", db);
       if (o) o.onclick = () => orderDrawer(t.order_id);
+    });
+  }
+
+  async function pPayouts(box) {
+    const tab = sessionStorage.getItem("po_tab") || "pending";
+    const d = await api("GET", "/api/admin/payouts?status=" + tab);
+    const T = d.totals || {};
+    const tot = (k) => T[k] || { count: 0, sum: 0 };
+    const ibanOf = (t) => { const m = String(t || "").replace(/\s/g, "").match(/UA\d{27}/i); return m ? m[0].toUpperCase() : ""; };
+    const el = page(box, `
+      <div class="grid g4 stagger" style="margin-bottom:16px">
+        <div class="card stat"><div class="ico">${ic("clock")}</div><div><div class="v">${money(tot("pending").sum)}</div><div class="l">Заявки на виведення (${tot("pending").count})</div></div></div>
+        <div class="card stat"><div class="ico">${ic("check")}</div><div><div class="v">${money(tot("paid").sum)}</div><div class="l">Виплачено (${tot("paid").count})</div></div></div>
+        <div class="card stat"><div class="ico">${ic("payouts")}</div><div><div class="v">${money(d.balances_total)}</div><div class="l">На балансах майстрів</div></div></div>
+      </div>
+      <div class="small muted" style="margin:0 2px 12px">Оплати клієнтів зараховуються майстрам на баланс уже за мінусом комісії. Майстер сам створює заявку на виведення, а ви перераховуєте гроші й підтверджуєте.</div>
+      <div class="po-tabs">${[["pending", "Очікують"], ["paid", "Виплачені"], ["rejected", "Відхилені"], ["all", "Усі"]].map(([k, l]) => `<button class="btn ${k === tab ? "p" : "l"} sm" data-t="${k}">${l}</button>`).join("")}</div>
+      ${d.items.length ? `<div class="grid stagger mt">${d.items.map((w) => {
+        const req = w.status === "pending" ? (w.current_requisites || w.requisites || "") : (w.requisites || w.current_requisites || "");
+        const iban = ibanOf(req);
+        return `<div class="card po-card ${w.status === "rejected" ? "cancelled" : w.status}">
+          <div class="between wrap"><div><b style="font-size:15px">${esc(w.last_name)} ${esc(w.first_name)} ${esc(w.middle_name || "")}</b><div class="small muted">${esc(w.phone)} · заявка №${w.id} · ${dt(w.created_at)}</div></div>
+            ${w.status === "pending" ? '<span class="pill">Очікує</span>' : w.status === "paid" ? '<span class="pill g">Виплачено</span>' : '<span class="pill r">Відхилено</span>'}</div>
+          <div class="po-sum mt">
+            <div class="po-big"><div class="small muted">Сума до виплати</div><b>${money(w.amount)}</b></div>
+            <div><div class="small muted">Зароблено всього</div><b>${money(w.balance.earned)}</b></div>
+            <div><div class="small muted">Залишок на балансі</div><b>${money(w.balance.available)}</b></div>
+          </div>
+          <div class="po-req mt"><div class="small muted">Реквізити майстра</div>
+            <div style="white-space:pre-wrap;word-break:break-word">${req ? esc(req) : '<span style="color:var(--r)">Майстер не вказав реквізити</span>'}</div>
+            ${iban ? `<button class="btn l sm mt" data-copy="${iban}">${ic("copy", "sm")}Копіювати IBAN</button>` : ""}
+            <button class="btn l sm mt" data-copy="${Number(w.amount).toFixed(2)}">${ic("copy", "sm")}Копіювати суму</button>
+          </div>
+          ${w.paid_at || w.note ? `<div class="small muted mt">${w.paid_at ? `Виплачено ${dt(w.paid_at)}${w.admin_name || w.admin_login ? ` (${esc(w.admin_name || w.admin_login)})` : ""}` : ""}${w.note ? ` · ${esc(w.note)}` : ""}</div>` : ""}
+          <div class="row wrap mt">
+            ${w.status === "pending" ? `<button class="btn p" data-pay="${w.id}">${ic("check", "sm")}Підтвердити виплату</button><button class="btn r sm" data-cancel="${w.id}">Відхилити</button>` : ""}
+            <button class="btn l sm" data-hist="${w.master_id}">Історія майстра</button>
+          </div>
+        </div>`;
+      }).join("")}</div>` : `<div class="empty">${tab === "pending" ? "Немає заявок на виведення" : "Тут поки порожньо"}</div>`}`);
+    const re = () => pPayouts(box);
+    $$("[data-t]", el).forEach((b) => b.onclick = () => { sessionStorage.setItem("po_tab", b.dataset.t); re(); });
+    $$("[data-copy]", el).forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Скопійовано"); } catch (e) { toast(b.dataset.copy); } });
+    $$("[data-hist]", el).forEach((b) => b.onclick = async () => {
+      const h = await api("GET", `/api/admin/masters/${b.dataset.hist}/balance`);
+      drawer("Баланс майстра", `<div class="po-sum"><div class="po-big"><div class="small muted">Доступно</div><b>${money(h.available)}</b></div><div><div class="small muted">Зароблено</div><b>${money(h.earned)}</b></div><div><div class="small muted">Виведено</div><b>${money(h.withdrawn)}</b></div></div>
+        <div class="sec-t">Нарахування</div><div class="card">${h.earnings.map((e) => `<div class="between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>№${e.order_id} · ${dt(e.created_at)} · ${money(e.amount_total)} - ${Number(e.commission_pct)}%</span><b style="color:${e.status === "cancelled" ? "var(--r)" : "var(--g)"}">${e.status === "cancelled" ? "повернено" : "+" + money(e.payout_amount)}</b></div>`).join("") || '<div class="muted small">Немає</div>'}</div>
+        <div class="sec-t">Виведення</div><div class="card">${h.withdrawals.map((w) => `<div class="between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${dt(w.created_at)} · ${w.status === "paid" ? "виплачено" : w.status === "pending" ? "очікує" : "відхилено"}</span><b>${money(w.amount)}</b></div>`).join("") || '<div class="muted small">Немає</div>'}</div>`);
+    });
+    $$("[data-pay]", el).forEach((b) => b.onclick = async () => {
+      const w = d.items.find((x) => x.id === +b.dataset.pay);
+      const r = await modal(`<h3>Підтвердити виплату</h3>
+        <p class="muted">Підтвердьте, що ви вже перерахували <b style="color:var(--t)">${money(w.amount)}</b> майстру <b style="color:var(--t)">${esc(w.first_name)} ${esc(w.last_name)}</b>. Майстер отримає повідомлення, що гроші відправлено.</p>
+        <div class="f"><label>Коментар (необов'язково)</label><input class="inp" id="pn" placeholder="Напр. номер платіжки"></div>
+        <div class="row mt2 mbtns"><button class="btn l grow" data-close>Закрити</button><button class="btn p grow" data-ok>Так, виплачено</button></div>`,
+        (bd, close) => { $("[data-ok]", bd).onclick = () => close({ note: $("#pn", bd).value }); });
+      if (r) busy(b, async () => { await api("POST", `/api/admin/payouts/${w.id}/paid`, r); toast("Виплату підтверджено, майстра повідомлено"); re(); refreshCounts(); });
+    });
+    $$("[data-cancel]", el).forEach((b) => b.onclick = async () => {
+      const r = await prompt2("Відхилити заявку", [{ k: "reason", label: "Причина (майстер побачить її, гроші повернуться на баланс)", type: "textarea" }], "Відхилити");
+      if (r) busy(b, async () => { await api("POST", `/api/admin/payouts/${b.dataset.cancel}/cancel`, r); toast("Заявку відхилено"); re(); refreshCounts(); });
     });
   }
 
@@ -854,7 +931,7 @@ const API_URL = "https://masterback-production.up.railway.app";
 
   async function pSettings(box) {
     const s = await api("GET", "/api/admin/settings");
-    const F = [["commission_pct", "Комісія платформи, %", "number"], ["subscription_price_usd", "Вартість підписки, $ на місяць", "number"], ["usd_rate", "Резервний курс USD (якщо API monobank недоступне)", "number"], ["free_days", "Безкоштовний період, днів", "number"], ["grace_days", "Пільговий період після завершення, днів", "number"], ["offer_hours", "Час на відповіді майстрів, годин", "number"], ["max_offers", "Максимум пропозицій для клієнта", "number"]];
+    const F = [["commission_pct", "Комісія платформи, %", "number"], ["subscription_price_usd", "Вартість підписки, $ на місяць", "number"], ["usd_rate", "Резервний курс USD (якщо API monobank недоступне)", "number"], ["free_days", "Безкоштовний період, днів", "number"], ["grace_days", "Пільговий період після завершення, днів", "number"], ["offer_hours", "Час на відповіді майстрів, годин", "number"], ["min_withdraw", "Мінімальна сума виведення для майстра, грн", "number"], ["max_offers", "Максимум пропозицій для клієнта", "number"]];
     const el = page(box, `<div class="card" style="max-width:640px"><div class="small muted" style="margin-bottom:14px">Нові налаштування діють для майбутніх розрахунків. Завершені замовлення не перераховуються.</div>
       ${F.map(([k, l, t]) => `<div class="f"><label>${l}</label><input class="inp" data-k="${k}" type="${t}" step="0.01" value="${esc(s[k])}"></div>`).join("")}
       <div class="f"><label>Реквізити компанії для оплати підписки переказом</label><textarea class="ta" data-k="company_requisites">${esc(s.company_requisites || "")}</textarea></div>
@@ -901,4 +978,3 @@ const API_URL = "https://masterback-production.up.railway.app";
 </script>
 </body>
 </html>
-   
